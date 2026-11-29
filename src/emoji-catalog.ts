@@ -17,8 +17,11 @@ export interface EmojiCatalogRegexOptions { qualifiedOnly?: boolean; components?
 
 /** A local validation or resolution failure. No HTTP request was made. */
 export class EmojiCatalogError extends Error {
-  constructor(readonly code: 'validation_error' | 'not_found' | 'invalid_catalog', message: string) {
+  declare readonly code: 'validation_error' | 'not_found' | 'invalid_catalog';
+
+  constructor(code: 'validation_error' | 'not_found' | 'invalid_catalog', message: string) {
     super(message);
+    this.code = code;
     this.name = 'EmojiCatalogError';
   }
 }

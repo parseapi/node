@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.2 — 2026-11-29
+
+- Updated the TypeScript compiler and build tools. The package supports Node 18 and later.
+
 ## 1.15.1 — 2026-11-16
 
 - Existing Email verification and Emoji parse/convert methods now use GET query parameters. Method signatures, response models, API 2.2 selection and no-retry defaults are unchanged.
