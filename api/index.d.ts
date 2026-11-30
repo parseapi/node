@@ -322,7 +322,7 @@ export interface Phone extends Omit<Deep<PhoneDeep>, 'country' | 'international'
   national: string | null;
   international: string | null;
 }
-export interface Carrier extends Omit<Deep<CarrierDeep>, 'burner' | 'carrier' | 'country' | 'phone' | 'type' | 'valid'> {
+export interface Carrier extends Partial<Pick<Phone, 'national' | 'international' | 'timezone'>>, Omit<Deep<CarrierDeep>, 'burner' | 'carrier' | 'country' | 'phone' | 'type' | 'valid'> {
   phone: string | null;
   valid: boolean;
   country: string | null;
@@ -333,14 +333,14 @@ export interface Carrier extends Omit<Deep<CarrierDeep>, 'burner' | 'carrier' | 
   /** Carrier is a known burner number app. Null when carrier is unknown. */
   burner: boolean | null;
 }
-export interface Caller {
+export interface Caller extends Partial<Pick<Phone, 'national' | 'international' | 'type' | 'state' | 'state_name' | 'timezone'>> {
   phone: string | null;
   valid: boolean;
   country: string | null;
   /** CNAM record verbatim (all-caps telco artifact). Null when no record, outside NANP, or invalid. */
   caller: string | null;
 }
-export interface Hlr extends Omit<Deep<HlrDeep>, 'connected' | 'country' | 'live' | 'phone' | 'valid'> {
+export interface Hlr extends Partial<Pick<Phone, 'national' | 'international' | 'type' | 'state' | 'state_name' | 'timezone'>>, Omit<Deep<HlrDeep>, 'connected' | 'country' | 'live' | 'phone' | 'valid'> {
   phone: string | null;
   valid: boolean;
   country: string | null;

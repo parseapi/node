@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.0 — 2026-11-30
+
+- Carrier, Caller ID and Live status results now expose the national and international phone formats and available location fields returned by the API. These fields can be absent on earlier responses and are optional for existing callers.
+
 ## 1.15.2 — 2026-11-29
 
 - Updated the TypeScript compiler and build tools. The package supports Node 18 and later.
