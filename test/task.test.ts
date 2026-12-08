@@ -12,13 +12,19 @@ it('lost task response retries the same POST body and idempotency key with the p
 	const input={operation:'email' as const,value:'private@example.test',deep:true};
 	const result=await client.task.lookup(`task_${'a'.repeat(40)}`,input,'same-request');
 	expect(result.result).toEqual({valid:null});expect(calls).toHaveLength(2);
-	for(const {url,init} of calls){expect(url.pathname).toBe(`/task/task_${'a'.repeat(40)}/lookup`);expect(url.search).toBe('');expect(init.method).toBe('POST');expect(JSON.parse(init.body as string)).toEqual(input);const headers=new Headers(init.headers);expect(headers.get('Idempotency-Key')).toBe('same-request');expect(headers.get('Parse-Version')).toBe('2.0.0');}
+	for(const {url,init} of calls){expect(url.pathname).toBe(`/agent/task/task_${'a'.repeat(40)}/lookup`);expect(url.search).toBe('');expect(init.method).toBe('POST');expect(JSON.parse(init.body as string)).toEqual(input);const headers=new Headers(init.headers);expect(headers.get('Idempotency-Key')).toBe('same-request');expect(headers.get('Parse-Version')).toBe('2.0.0');}
 });
 
 it('creation, status and cancellation use the same transport and secret header',async()=>{
-	const fetch=vi.fn(async()=>new Response('{}'));
+	const fetch=vi.fn(async(_url: string | URL | Request, _init?: RequestInit)=>new Response('{}'));
 	const client=parseAPI('fixture',{fetch});
 	const task={operations:[{operation:'carrier' as const,count:2}],budget_usd:'1.00'};
 	await client.task(task,'create');await client.task.get('task_id');await client.task.cancel('task_id');
-	expect(fetch.mock.calls).toHaveLength(3);
+	expect(fetch.mock.calls.map(([url, init]) => [init?.method ?? 'GET', new URL(String(url)).pathname])).toEqual([
+		['POST', '/agent/task'],
+		['GET', '/agent/task/task_id'],
+		['POST', '/agent/task/task_id/cancel'],
+	]);
+	for (const [, init] of fetch.mock.calls) expect(new Headers(init?.headers).get('Parse-Version')).toBe('2.0.0');
+	expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get('Idempotency-Key')).toBe('create');
 });

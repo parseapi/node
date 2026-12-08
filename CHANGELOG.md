@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.6 — 2026-12-08
+
+- Use the canonical /agent routes for existing preflight and task methods while keeping the API 2.0 pin.
+
 ## 1.13.5 — 2026-11-01
 
 - Correct documentation to match existing Deep access, complete Core reference data and retired national Company behavior.
