@@ -14,7 +14,7 @@ describe('preflight', () => {
 		const task: PreflightTask = { operations: [{ operation: 'email', count: 100, deep: true }, { operation: 'country', count: 1 }], budget_usd: '2.50' };
 		expect(await client.preflight(task)).toEqual(result);
 		const [url, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
-		expect(url.href).toBe('https://fixture.invalid/preflight');
+		expect(url.href).toBe('https://fixture.invalid/agent/preflight');
 		expect(init.method).toBe('POST');
 		expect(JSON.parse(init.body as string)).toEqual(task);
 		expect(init.redirect).toBe('manual');

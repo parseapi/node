@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.1 — 2026-12-08
+
+- Use the canonical /agent routes for existing preflight and task methods. Method signatures, replay keys and the API 2.2 pin are unchanged.
+
 ## 1.16.0 — 2026-11-30
 
 - Carrier, Caller ID and Live status results now expose the national and international phone formats and available location fields returned by the API. These fields can be absent on earlier responses and are optional for existing callers.

@@ -20,7 +20,7 @@ async function main() {
     if (headers.get('X-API-Version') !== '2.2.0') throw new Error('Packaged SDK must pin API 2.2.0');
     if (headers.has('Parse-Version')) throw new Error('Packaged SDK must send only the canonical API version header');
     if (headers.get('X-API-Key') !== 'fixture') throw new Error('Packaged SDK must preserve credentials');
-    if (String(_input).endsWith('/preflight')) {
+    if (String(_input).endsWith('/agent/preflight')) {
       if (init?.method !== 'POST' || headers.get('Content-Type') !== 'application/json') throw new Error('Preflight must use JSON POST');
       const task = JSON.parse(String(init?.body));
       if (task.operations[0].operation !== 'email' || task.budget_usd !== '2.50') throw new Error('Preflight task was changed');
