@@ -474,7 +474,7 @@ var EmojiCatalog = class {
 };
 
 // src/index.ts
-var VERSION = "1.16.0";
+var VERSION = "1.17.0";
 var DEFAULT_BASE_URL = "https://api.parseapi.com";
 var DEFAULT_TIMEOUT_MS = 1e4;
 var DEFAULT_RETRIES = 2;

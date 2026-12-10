@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.0
+
+- Select HTTP API 2.4.0. Review renamed fields and native City and Company lookup methods before upgrading. Collection continuation uses the returned `next` path.
+
 ## 1.16.1 — 2026-12-08
 
 - Use the canonical /agent routes for existing preflight and task methods. Method signatures, replay keys and the API 2.2 pin are unchanged.

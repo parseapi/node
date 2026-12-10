@@ -3,10 +3,10 @@
 Official ParseAPI client for Node and TypeScript.
 
 ```bash
-npm install @parseapi/sdk@1.16.1
+npm install @parseapi/sdk@api24
 ```
 
-This local candidate selects HTTP API 2.4.0. Earlier releases keep their existing API version.
+Version 1.17.0 selects HTTP API 2.4.0. Earlier releases keep their existing API version. Review the response and method changes before upgrading.
 
 ```ts
 import { parseAPI } from '@parseapi/sdk';
