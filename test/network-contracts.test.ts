@@ -1,7 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { expect, expectTypeOf, it } from 'vitest';
-import { parseAPI, type Ip } from '../src/index.js';
+import { parseAPI, type Ip, type Ip24 } from '../src/index.js';
 const fixtures = JSON.parse(readFileSync(new URL('./fixtures/network-contracts.json', import.meta.url), 'utf8'));
+
+it('uses a numeric IP ASN in 2.4 and retains the string reference on pinned IP calls', async () => {
+    expectTypeOf<Ip24['asn']>().toEqualTypeOf<number | null>();
+    expectTypeOf<Ip['asn']>().toEqualTypeOf<number | null>();
+    const ip: Ip24 = { ip: '1.1.1.1', country: 'AU', country_name: 'Australia', continent: 'OC', asn: 13335, asn_name: 'Cloudflare, Inc.' };
+    const client = parseAPI('fixture', { fetch: async (input, init) => {
+        expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.4.0');
+        expect(new URL(String(input)).pathname).toBe('/asn/13335');
+        return Response.json({ asn: 13335, name: 'Cloudflare, Inc.', country: 'US', country_name: 'United States' });
+    } });
+    if (ip.asn === null) throw new Error('Expected an ASN for this fixture');
+    const network = await client.asn(ip.asn);
+    expect(network?.asn).toBe(ip.asn);
+});
 
 it('exposes optional IP geography without requiring it on frozen or locked results', async () => {
     expectTypeOf<Ip['county']>().toEqualTypeOf<string | null | undefined>();
@@ -27,7 +41,7 @@ it('preserves the State and County timezones on the existing calls', async () =>
         const calls: string[] = [];
         const client = parseAPI('fixture', { fetch: async input => { calls.push(String(input)); return Response.json(fixtures[`${kind}_current`]); } });
         const result = await client[kind](code, options);
-        expectTypeOf(result.timezones).toEqualTypeOf<string[]>();
+        expectTypeOf(result.timezones).toEqualTypeOf<string[] | null>();
         expect(result.timezones).toEqual(zones);
         expect(calls).toHaveLength(1);
         expect(calls[0]).toContain(`/${kind}/${code}?country=US`);

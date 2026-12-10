@@ -3,22 +3,22 @@ import { parseAPI, type CityList, type CityNearbyCoordinates } from '../src/inde
 
 it('lists cities with exact filter names, zero populations and opaque continuations', async () => {
 	const urls: URL[] = [];
-	const first: CityList = { cities: [], next_cursor: 'opaque+cursor/=' };
+	const first: CityList = { cities: [], next: '/city?cursor=opaque%2Bcursor%2F%3D' };
 	const parse = parseAPI('test', { fetch: async input => {
 		urls.push(new URL(String(input)));
-		return new Response(JSON.stringify(urls.length === 1 ? first : { cities: [], next_cursor: null }));
+		return new Response(JSON.stringify(urls.length === 1 ? first : { cities: [], next: null }));
 	} });
 	const opts = { country: 'JP', minPopulation: 0, maxPopulation: 1000000, timezones: ['Asia/Tokyo'], bbox: '170,-20,-170,20', sort: '-population', limit: 7 };
 	const result = await parse.city.list(opts);
 	expect(result).toEqual(first);
-	expect(await parse.city.list({ ...opts, cursor: result.next_cursor! })).toEqual({ cities: [], next_cursor: null });
-	expect(Object.fromEntries(urls[0]!.searchParams)).toEqual({ browse: 'true', country: 'JP', min_population: '0', max_population: '1000000', timezones: 'Asia/Tokyo', bbox: '170,-20,-170,20', sort: '-population', limit: '7' });
+	expect(await parse.city.list({ ...opts, cursor: new URL(result.next!, urls[0]).searchParams.get('cursor')! })).toEqual({ cities: [], next: null });
+	expect(Object.fromEntries(urls[0]!.searchParams)).toEqual({ country: 'JP', min_population: '0', max_population: '1000000', timezones: 'Asia/Tokyo', bbox: '170,-20,-170,20', sort: '-population', limit: '7' });
 	expect(urls[1]!.searchParams.get('cursor')).toBe('opaque+cursor/=');
 });
 
 it('adds coordinate-nearby lists without changing old nearest or named-nearby URLs', async () => {
 	const urls: URL[] = [];
-	const body: CityNearbyCoordinates = { latitude: 0, longitude: 0, radius: 3, unit: 'mi', nearby: [], next_cursor: null };
+	const body: CityNearbyCoordinates = { latitude: 0, longitude: 0, radius: 3, unit: 'mi', nearby: [], next: null };
 	const parse = parseAPI('test', { fetch: async input => {
 		urls.push(new URL(String(input)));
 		return new Response(JSON.stringify(body));
@@ -41,8 +41,8 @@ it('opts search and named-nearby into paging while omitting disabled flags', asy
 	await parse.city.search('Wi', { page: true, cursor: 'cursor', minPopulation: 0, sort: 'name' });
 	await parse.city.nearby('Vienna', { page: true, cursor: 'cursor', maxPopulation: 0, timezones: ['Europe/Vienna'], sort: 'distance' });
 	expect(await parse.city.search('Wi', { page: false })).toEqual(old);
-	expect(Object.fromEntries(urls[0]!.searchParams)).toEqual({ q: 'Wi', min_population: '0', page: 'true', cursor: 'cursor', sort: 'name' });
+	expect(Object.fromEntries(urls[0]!.searchParams)).toEqual({ q: 'Wi', min_population: '0', cursor: 'cursor', sort: 'name' });
 	expect(urls[1]!.searchParams.get('max_population')).toBe('0');
-	expect(urls[1]!.searchParams.get('page')).toBe('true');
+	expect(urls[1]!.searchParams.has('page')).toBe(false);
 	expect(urls[2]!.pathname + urls[2]!.search).toBe('/city?q=Wi');
 });

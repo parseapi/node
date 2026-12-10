@@ -12,7 +12,7 @@ it.each(rows)('%s adds optional detail to the same operation', async (method, ar
  await expect(fn(...input, options)).resolves.toEqual(data);
  await expect(fn(...input, { ...options, deep: true })).resolves.toEqual(data);
  expect(urls[1]!.pathname).toBe(urls[0]!.pathname);
- expect(Object.fromEntries(urls[1]!.searchParams)).toEqual({ ...Object.fromEntries(urls[0]!.searchParams), deep: 'true' });
+ expect(Object.fromEntries(urls[1]!.searchParams)).toEqual(Object.fromEntries(urls[0]!.searchParams));
 });
 it('keeps metered-core depth inside the same one-attempt policy', async () => {
  for (const method of ['carrier','hlr'] as const) {
@@ -23,9 +23,9 @@ it('keeps metered-core depth inside the same one-attempt policy', async () => {
 });
 it('core types have the task answer while deep types remain optional and null-aware', () => {
  expectTypeOf<Carrier['city']>().toEqualTypeOf<string | null | undefined>();
- expectTypeOf<Hlr['roaming']>().toEqualTypeOf<boolean | null | undefined>();
+ expectTypeOf<Hlr['roaming']>().toEqualTypeOf<boolean | null>();
  expectTypeOf<'known'>().not.toMatchTypeOf<keyof Name>();
- expectTypeOf<Time['at']>().toEqualTypeOf<string | null>();
+ expectTypeOf<Time['datetime']>().toEqualTypeOf<string | null>();
  expectTypeOf<'next_dst'>().not.toMatchTypeOf<keyof TimezoneConversionTarget>();
  expectTypeOf<Weather['current']['dewpoint']>().toEqualTypeOf<number | null | undefined>();
  expectTypeOf<Weather['current']>().not.toEqualTypeOf<never>();

@@ -32,7 +32,7 @@ export interface IpDeep {
 	census_region?: string | null;
 }
 
-export interface Ip extends Omit<Deep<IpDeep>, 'asn' | 'asn_name' | 'continent' | 'country' | 'country_name' | 'ip'> {
+interface IpFields extends Omit<Deep<IpDeep>, 'asn' | 'asn_name' | 'continent' | 'country' | 'country_name' | 'ip'> {
 	ip: string;
 	country: string | null;
 	country_name: string | null;
@@ -42,21 +42,25 @@ export interface Ip extends Omit<Deep<IpDeep>, 'asn' | 'asn_name' | 'continent' 
 
 }
 
+/** IP lookup or self-lookup with HTTP 2.4 explicitly selected. */
+export type Ip24 = Omit<IpFields, 'asn'> & { asn: number | null };
+
 export interface Continent {
 	continent: string;
-	name: string;
-	region: string;
-	subregion: string;
+	name: string | null;
+	region: string | null;
+	subregion: string | null;
 	population: number | null;
 	/** @deprecated No longer returned. Retained for source compatibility. */
 	population_period?: string | null;
 	area: number | null;
-	emoji: string;
+	emoji: string | null;
 }
 
 export interface ContinentCountryItem {
-	country: string;
-	name: string;
+	flag?: string | null;
+	country: string | null;
+	name: string | null;
 	emoji?: string | null;
 	calling_code?: string | null;
 }
@@ -68,9 +72,9 @@ export interface ContinentCountries {
 
 export interface Country extends Omit<Deep<CountryDeep>, 'blocs' | 'borders' | 'calling_code' | 'capital' | 'capital_lat' | 'capital_lon' | 'continent' | 'country' | 'currency' | 'currency_name' | 'currency_symbol' | 'demonym' | 'emoji' | 'flag' | 'full_name' | 'iso3' | 'iso_alpha3' | 'iso_numeric' | 'languages' | 'name' | 'name_full' | 'name_local' | 'numeric' | 'postal_format' | 'postal_regex' | 'region' | 'subregion' | 'timezones'> {
 	country: string;
-	name: string;
+	name: string | null;
 	name_local: string | null;
-	continent: string;
+	continent: string | null;
 	currency: string | null;
 	currency_name: string | null;
 	currency_symbol: string | null;
@@ -120,8 +124,8 @@ export interface CountryTax {
 }
 
 export interface CountryStateItem {
-	state: string;
-	name: string;
+	state: string | null;
+	name: string | null;
 	type: string | null;
 }
 
@@ -138,14 +142,14 @@ export interface StateCapital {
 
 export interface State extends Omit<Deep<StateDeep>, 'area_codes' | 'capital' | 'country' | 'country_name' | 'fips' | 'iso' | 'iso_code' | 'iso_subdivision' | 'latitude' | 'longitude' | 'name' | 'name_local' | 'state' | 'timezones' | 'type'> {
 	state: string;
-	name: string;
+	name: string | null;
 	name_local: string | null;
 	type: string | null;
-	country: string;
+	country: string | null;
 	country_name: string | null;
 	latitude: number | null;
 	longitude: number | null;
-	timezones: string[];
+	timezones: string[] | null;
 	/** Full ISO 3166-2 subdivision code, including its country prefix. */
 	iso_code?: string | null;
 	/** @deprecated Earlier server spelling. Read iso_code on the current contract. */
@@ -177,31 +181,31 @@ export interface StateCountyDeep {
 export interface StateCounties {
 	state: string;
 	state_name: string | null;
-	country: string;
+	country: string | null;
 	country_name: string | null;
 	counties: StateCountyItem[];
 }
 
 export interface County extends Omit<Deep<CountyDeep>, 'country' | 'country_name' | 'county' | 'latitude' | 'longitude' | 'name' | 'state' | 'state_name' | 'timezones' | 'type'> {
-	county: string;
+	county: string | null;
 	/** Full ISO 3166-2 code for this exact county, or null when unassigned or unknown. */
 	iso_code?: string | null;
-	name: string;
+	name: string | null;
 	type: string | null;
 	state: string | null;
 	state_name: string | null;
-	country: string;
+	country: string | null;
 	country_name: string | null;
 	latitude: number | null;
 	longitude: number | null;
-	timezones: string[];
+	timezones: string[] | null;
 
 }
 
-export interface City extends Omit<Deep<CityDeep>, 'country' | 'country_name' | 'county' | 'county_name' | 'grain' | 'id' | 'latitude' | 'longitude' | 'match' | 'name' | 'name_local' | 'name_romanized' | 'parent' | 'romanization_language' | 'state' | 'state_name' | 'timezone' | 'type'> {
+interface CityFields extends Omit<Deep<CityDeep>, 'country' | 'country_name' | 'county' | 'county_name' | 'grain' | 'id' | 'latitude' | 'longitude' | 'match' | 'name' | 'name_local' | 'name_romanized' | 'parent' | 'romanization_language' | 'state' | 'state_name' | 'timezone' | 'type'> {
 	/** Present for explicit search matching when the server returns suggestion evidence. */
 	match?: CityMatch;
-	name: string;
+	name: string | null;
 	name_local: string | null;
 	name_romanized?: string | null;
 	romanization_language?: string | null;
@@ -210,28 +214,38 @@ export interface City extends Omit<Deep<CityDeep>, 'country' | 'country_name' | 
 	state_name: string | null;
 	county: string | null;
 	county_name: string | null;
-	country: string;
+	country: string | null;
 	country_name: string | null;
 	latitude: number | null;
 	longitude: number | null;
 	timezone: string | null;
 	/** Minted parse id (`city_` + 12 chars). Stable pin via `/city/id/{id}`. */
-	id: string;
-	/** Returned with hierarchy=true. Null means the layer has not been reviewed. */
+	id: string | null;
+	/** Null means the layer has not been reviewed. */
 	grain?: CityGrain | null;
 	/** Reviewed immediate parent; null when no reviewed relationship exists. */
 	parent?: CityParent | null;
 
 }
 
+/** Full HTTP 2.4 City records include their hierarchy and official spelling on every plan. */
+export type City24 = Omit<CityFields, 'grain' | 'parent'> & Required<Pick<CityFields, 'name_romanized' | 'romanization_language'>> & {
+	level: CityLevel | null;
+	parent: CityParent24 | null;
+};
+export type CityParent24 = Omit<CityParentFields, 'grain'> & { level: CityLevel | null };
+export type CityNearest24 = City24 & Pick<CityNearestFields, 'distance' | 'distance_mi'>;
+
 /** Nearest-city lookups add the distance from the query point. */
-export interface CityNearest extends City {
+interface CityNearestFields extends CityFields {
 	distance: number;
 	distance_mi: number;
 }
 
-export interface CitySearch {
+interface CitySearchFields {
 	q: string;
+	/** Search strategy returned by the explicit 2.4 spelling search. */
+	match?: 'exact' | 'prefix' | 'fuzzy';
 	country?: string;
 	state?: string;
 	type?: string;
@@ -242,10 +256,10 @@ export interface CitySearch {
 	next_cursor?: string | null;
 }
 
-export interface CityNearby {
-	city: string;
+interface CityNearbyFields {
+	city: string | null;
 	state: string | null;
-	country: string;
+	country: string | null;
 	radius: number;
 	unit: string;
 	nearby: CityNearest[];
@@ -357,6 +371,11 @@ export interface Email extends Omit<Deep<EmailDeep>, 'didyoumean' | 'disposable'
 
 }
 
+/** Complete result from the explicit mailbox verification operation. */
+export type EmailVerification = Email & Required<EmailDeep> & {
+ status: 'deliverable' | 'undeliverable' | 'risky' | 'unknown';
+};
+
 export interface Phone extends Omit<Deep<PhoneDeep>, 'country' | 'international' | 'national' | 'phone' | 'type' | 'valid'> {
 	phone: string | null;
 	valid: boolean;
@@ -389,7 +408,7 @@ export interface Caller extends Partial<Pick<Phone, 'national' | 'international'
 	caller: string | null;
 }
 
-export interface Hlr extends Partial<Pick<Phone, 'national' | 'international' | 'type' | 'state' | 'state_name' | 'timezone'>>, Omit<Deep<HlrDeep>, 'connected' | 'country' | 'live' | 'phone' | 'valid'> {
+interface HlrFields extends Partial<Pick<Phone, 'national' | 'international' | 'type' | 'state' | 'state_name' | 'timezone'>>, Omit<Deep<HlrDeep>, 'connected' | 'country' | 'live' | 'phone' | 'valid'> {
 	phone: string | null;
 	valid: boolean;
 	country: string | null;
@@ -399,6 +418,12 @@ export interface Hlr extends Partial<Pick<Phone, 'national' | 'international' | 
 	connected: boolean | null;
 
 }
+
+/** Explicit HTTP 2.4 HLR response. An unknown status is null. */
+export type Hlr24 = Omit<HlrFields, 'live' | 'connected'> & HlrDeep & {
+	assigned: boolean | null;
+	reachable: boolean | null;
+};
 
 export interface MxRecord {
 	priority: number;
@@ -444,11 +469,18 @@ export interface DomainDeep {
 	registration: DomainRegistration;
 }
 
-export interface Domain extends Omit<Deep<DomainDeep>, 'available' | 'domain'> {
+interface DomainFields extends Omit<Deep<DomainDeep>, 'available' | 'domain'> {
 	domain: string;
 	/** true means unregistered, false means registered, null means unknown. */
 	available: boolean | null;
 
+}
+
+/** Domain lookup in HTTP 2.4.0. */
+export interface Domain24 extends Partial<DomainDeep> {
+	domain: string;
+	/** True for a registry record, false for a confirmed absence, null when unknown. */
+	registered: boolean | null;
 }
 
 /** Network identity for an autonomous system number. */
@@ -529,6 +561,23 @@ export interface UseragentEngineDeep {
 	version: string | null;
 }
 
+/** The complete HTTP 2.4.0 UserAgent response. */
+export interface Useragent24 {
+	useragent: string;
+	client: (UseragentBrowserDeep & {
+		category: string | null;
+		vendor: string | null;
+		url: string | null;
+		engine: UseragentEngineDeep | null;
+		brands: UseragentBrowserBrand[];
+	}) | null;
+	device: (Omit<UseragentDeviceDeep, 'cpu' | 'touchscreen'> & { architecture: string | null; touchscreen: boolean }) | null;
+	os: UseragentOsDeep | null;
+	bot: boolean;
+	mobile: boolean;
+	headless: boolean;
+}
+
 export interface UseragentDeep {
 	device: UseragentDeviceDeep;
 	os: UseragentOsDeep;
@@ -539,7 +588,7 @@ export interface UseragentDeep {
 	ai?: boolean;
 }
 
-export interface Useragent extends Omit<Deep<UseragentDeep>, 'bot' | 'browser' | 'device' | 'mobile' | 'os' | 'useragent'> {
+interface UseragentFields extends Omit<Deep<UseragentDeep>, 'bot' | 'browser' | 'device' | 'mobile' | 'os' | 'useragent'> {
 	useragent: string;
 	device: Pick<UseragentDeviceDeep, 'type'> & Deep<Omit<UseragentDeviceDeep, 'type'>>;
 	os: Pick<UseragentOsDeep, 'name'> & Deep<Omit<UseragentOsDeep, 'name'>>;
@@ -553,7 +602,7 @@ export interface Useragent extends Omit<Deep<UseragentDeep>, 'bot' | 'browser' |
 /** One language by BCP 47 shortest code (en) or ISO 639-3 (eng). Codes are lowercase. */
 export interface Language extends Omit<Deep<LanguageDeep>, 'countries' | 'direction' | 'iso3' | 'iso_alpha3' | 'language' | 'name' | 'name_local' | 'script'> {
 	language: string;
-	name: string;
+	name: string | null;
 	name_local: string | null;
 	script: string | null;
 	direction: 'ltr' | 'rtl' | string;
@@ -578,15 +627,15 @@ export interface Name extends Omit<Deep<NameDeep>, 'first' | 'last' | 'middle' |
 }
 
 export interface TimezoneNextDst {
-	at: string;
-	dst: boolean;
-	offset: string;
-	abbreviation: string;
+	at?: string;
+	dst?: boolean;
+	offset?: string;
+	abbreviation?: string | null;
 }
 
-export interface Timezone extends Omit<Deep<TimezoneDeep>, 'abbreviation' | 'at' | 'dst' | 'latitude' | 'longitude' | 'offset' | 'timezone' | 'to' | 'unix'> {
-	latitude?: number;
-	longitude?: number;
+interface TimezoneFields extends Omit<Deep<TimezoneDeep>, 'abbreviation' | 'at' | 'dst' | 'latitude' | 'longitude' | 'offset' | 'timezone' | 'to' | 'unix'> {
+	latitude?: number | null;
+	longitude?: number | null;
 	timezone: string | null;
 	abbreviation: string | null;
 	offset: string | null;
@@ -601,7 +650,7 @@ export interface Timezone extends Omit<Deep<TimezoneDeep>, 'abbreviation' | 'at'
 }
 
 /** Current time and timezone facts. Unresolved or ambiguous sources keep clock fields null. */
-export interface Time extends Timezone {
+interface TimeFields extends TimezoneFields {
 	/** Present only for explicit location selectors. Ambiguous or missing results retain null clock fields. */
 	location?: TimeLocation;
 	/** With targets only. Order and duplicates are preserved. Null means the source timezone is unresolved. */
@@ -609,7 +658,7 @@ export interface Time extends Timezone {
 }
 
 /** Available timezone identifiers. */
-export interface TimeZones {
+interface TimeZonesFields {
 	timezone_database_version?: string;
 	timezones?: string[];
 	/** Present with details=true. The one instant used for all rows. */
@@ -617,11 +666,30 @@ export interface TimeZones {
 	zones?: TimeZoneEntry[];
 }
 
+/** Explicit HTTP 2.4 uses datetime for instants on the clock and its nested transitions. */
+type TimeDatetimeFields<T> = T extends (infer Item)[] ? TimeDatetimeFields<Item>[]
+	: T extends object ? { [K in keyof T as K extends 'at' ? 'datetime' : K]: TimeDatetimeFields<T[K]> }
+	: T;
+
+export type Time24 = TimeDatetimeFields<Omit<TimeFields, 'to' | 'targets' | 'location' | 'timezone_database_version'>> & {
+	/** Converted clocks in request order, or null when the source timezone is unresolved. */
+	to?: TimeDatetimeFields<TimezoneConversionTarget>[] | null;
+	location?:
+		| ({ status: 'resolved' } & Pick<TimeLocationCandidate, 'id' | 'name' | 'country' | 'state' | 'latitude' | 'longitude'>)
+		| { status: 'ambiguous' | 'not_found'; input: TimeLocationInput; candidates: TimeLocationCandidate[]; truncated: boolean };
+};
+
+/** HTTP 2.4 evaluates the whole list at one instant and always returns zone records. */
+export interface TimeZones24 {
+	datetime: string;
+	zones: TimeZoneEntry[];
+}
+
 export interface TimeZoneEntry {
 	timezone: string;
 	countries: string[];
 	area: string | null;
-	abbreviation: string;
+	abbreviation: string | null;
 	offset: string;
 	offset_seconds: number;
 	dst: boolean;
@@ -686,15 +754,24 @@ export interface Holiday {
 }
 
 export interface HolidayYear {
+	month?: number | null;
 	country: string;
 	year: number;
 	holidays: Holiday[];
 }
 
-export interface HolidayDate {
+interface HolidayDateFields {
 	country: string;
 	date: string;
 	holiday: Holiday | null;
+}
+
+/** Single-day lookup in HTTP 2.4.0. */
+export interface HolidayDate24 {
+	country: string;
+	date: string;
+	holidays: Holiday[];
+	completeness?: 'partial';
 }
 
 export interface Elevation {
@@ -881,22 +958,22 @@ export interface EmojiSkin {
 	hex: string | null;
 }
 
-export interface Emoji extends Omit<Deep<EmojiDeep>, 'category' | 'emoji' | 'name' | 'shortcodes'> {
+interface EmojiFields extends Omit<Deep<EmojiDeep>, 'category' | 'emoji' | 'name' | 'shortcodes'> {
 	emoji: string;
-	name: string;
+	name: string | null;
 	shortcodes: string[];
 	category: string | null;
 
 }
 
-export interface EmojiSearch {
-	q: string;
+interface EmojiSearchFields {
+	q?: string;
 	emojis: Emoji[];
 	total?: number;
 	next_offset?: number | null;
 }
 
-export interface EmojiBrowse {
+interface EmojiBrowseFields {
 	emojis: Emoji[];
 	total: number;
 	next_offset: number | null;
@@ -954,6 +1031,7 @@ export interface EmojiUnresolved extends EmojiPosition { emoji?: string; shortco
 
 
 export interface Address {
+	electoral?: PointElectoral | null;
 	address: string | null;
 	valid: boolean;
 	registered: boolean | null;
@@ -1077,7 +1155,7 @@ export interface CompanyProfileEmployees {
 	scope: string;
 	/** Open string, currently reported. */
 	method?: string;
-	approximate: boolean;
+	approximate?: boolean;
 }
 /** Legal form recorded by a register; codes remain open strings. */
 export interface CompanyProfileRegistrationLegalForm {
@@ -1125,7 +1203,7 @@ export interface CompanyPhoneNumber { number: string; type: string | null;
 	country?: string | null;
 	e164?: string | null;
 }
-export interface CompanyEmailAddress { address: string; type: string | null; }
+export interface CompanyEmailAddress { address: string; type?: string | null; }
 /** Directory detail, distinct from national-number CompanyDeep. Missing or null facts remain unknown. */
 export interface CompanyProfileDeep {
 	legal_name?: string | null;
@@ -1156,7 +1234,7 @@ export interface CompanyProfileDeep {
 	registrations?: CompanyProfileRegistration[] | null;
 	sources?: CompanyProfileSource[] | null;
 }
-export interface CompanyProfile extends Omit<Deep<CompanyProfileDeep>, 'address' | 'country' | 'id' | 'listings' | 'name' | 'website'> {
+interface CompanyProfileFields extends Omit<Deep<CompanyProfileDeep>, 'address' | 'country' | 'id' | 'listings' | 'name' | 'website'> {
 	id: string;
 	name: string;
 	country: string | null;
@@ -1176,10 +1254,19 @@ export interface CompanyMatch {
 export interface CompanyCandidate extends CompanyProfile {
 	match: CompanyMatch;
 }
-export interface CompanySearch {
+interface CompanySearchFields {
 	companies: CompanyCandidate[];
 	next: string | null;
 }
+
+export type CompanyProfile24 = Omit<CompanyProfileFields, 'founded' | 'employees' | 'socials' | 'social_profiles' | 'phone_numbers'> & {
+	founded?: number;
+	employees?: Omit<CompanyProfileEmployees, 'approximate'> | null;
+	social_profiles?: { url: string; platform?: string | null; handle?: string | null }[];
+	phone_numbers?: (Omit<CompanyPhoneNumber, 'type'> & { type?: string })[];
+};
+/** Follow next as a path on the same API with the same credentials and version. */
+export type CompanySearch24 = { companies: (CompanyProfile24 & { match: CompanyMatch })[]; next: string | null };
 
 /** A direct child industry code. */
 export interface NaicsChild {
@@ -1600,18 +1687,23 @@ export type IndustryCorrection = NaicsCorrection;
 export type IndustryDeep = NaicsDeep;
 export type IndustryExclusion = NaicsExclusion;
 export type IndustryMatch = NaicsMatch;
-export type IndustrySearch = NaicsSearch;
+type IndustrySearchFields = NaicsSearch;
+/** Raw HTTP 2.4 search response for /industry and /naics. */
+export type IndustrySearch24 = Omit<IndustrySearchFields, 'results'> & {
+	industries: (IndustrySearchItem & { match: NaicsMatch })[];
+};
 export type IndustrySearchItem = NaicsSearchItem;
 
 
 
-export interface EmojiParse { emojis: (Emoji & {positions: EmojiPosition[]})[]; }
+interface EmojiParseFields { emojis: (Emoji & {positions: EmojiPosition[]})[]; }
 export interface EmojiConversion { text: string; unresolved: EmojiUnresolved[]; }
 
 
-export type CityGrain = 'municipality' | 'subdivision' | 'locality' | 'metropolitan_area';
+export type CityLevel = 'municipality' | 'subdivision' | 'locality' | 'metropolitan_area';
+export type CityGrain = CityLevel;
 
-export interface CityParent {
+interface CityParentFields {
 	id: string;
 	name: string | null;
 	name_local: string | null;
@@ -1655,16 +1747,35 @@ export interface CityCollection {
 	unit?: string;
 }
 
-export interface CityList { cities: City[]; next_cursor: string | null; country?: string; state?: string | null; }
+interface CityListFields { type?: string; cities: City[]; next_cursor: string | null; country?: string; state?: string | null; }
 
-export interface CityRelations extends CityCollection {
+interface CityRelationsFields extends CityCollection {
 	city_id: string;
 	relationship: 'children' | 'ancestors' | 'siblings';
 	coverage: 'partial';
 	parent_id?: string | null;
 }
 
-export interface CityDistance {
+/** Raw HTTP 2.4 ancestors, children or siblings response. */
+export type CityRelations24 = Pick<CityRelationsFields, 'city_id' | 'relationship' | 'coverage' | 'parent_id'> & { cities: City24[]; next: string | null };
+export type CitySearch24 = Omit<CitySearchFields, 'cities' | 'grain' | 'next_cursor'> & { level?: CityLevel; cities: City24[]; next: string | null };
+export type CityList24 = Omit<CityListFields, 'cities' | 'next_cursor'> & { level?: CityLevel; cities: City24[]; next: string | null };
+export type CityNearbyCoordinates24 = Omit<CityNearbyCoordinatesFields, 'nearby' | 'next_cursor'> & { nearby: CityNearest24[]; next: string | null };
+export type CityNearby24 = Omit<CityNearbyFields, 'nearby' | 'next_cursor'> & { nearby: CityNearest24[]; next: string | null };
+export type CityDistance24 = Omit<CityDistanceFields, 'object'>;
+export type CityAmbiguityCandidate24 = Omit<CityAmbiguityCandidate, 'object'>;
+export interface EmojiVariant24 extends EmojiVariant {
+	unicode?: string | null;
+	hex?: string | null;
+}
+
+/** When profile details are included, variants contains the entire tone family in catalog order. */
+export type Emoji24 = Omit<EmojiFields, 'variants' | 'skins'> & { variants?: EmojiVariant24[] };
+export type EmojiParse24 = { emojis: (Emoji24 & { positions: EmojiPosition[] })[] };
+export type EmojiBrowse24 = Omit<EmojiBrowseFields, 'emojis' | 'next_offset'> & { emojis: Emoji24[]; next: string | null };
+export type EmojiSearch24 = Omit<EmojiSearchFields, 'emojis' | 'total' | 'next_offset'> & { emojis: Emoji24[]; total: number; next: string | null };
+
+interface CityDistanceFields {
 	object: 'city_distance';
 	from: string;
 	to: string;
@@ -1674,7 +1785,7 @@ export interface CityDistance {
 	method: 'great_circle';
 }
 
-export interface CityNearbyCoordinates {
+interface CityNearbyCoordinatesFields {
 	nearby: CityNearest[];
 	next_cursor: string | null;
 	latitude: number;
@@ -1684,12 +1795,12 @@ export interface CityNearbyCoordinates {
 }
 
 export interface Currency {
-	currency: string;
+	currency: string | null;
 	/** ISO 4217 numeric currency code. */
 	iso_numeric?: number | null;
 	/** @deprecated Older servers use numeric. Read iso_numeric on the current contract. */
 	numeric?: number | null;
-	name: string;
+	name: string | null;
 	name_plural?: string | null;
 	symbol: string | null;
 	symbol_native: string | null;
@@ -1702,11 +1813,11 @@ export interface CurrencyRate {
 	base: string;
 	quote: string;
 	rate: number;
-	date: string;
+	date: string | null;
 	/** With amount= only: echo of the amount asked. */
 	amount?: number;
 	/** With amount= only: amount times rate, rounded to the quote currency minor-unit digits. */
-	converted?: number;
+	converted?: number | null;
 	source?: string;
 }
 
@@ -1732,3 +1843,29 @@ export type StateDistrictItem = StateCountyItem;
 export type StateDistrictDeep = StateCountyDeep;
 /** @deprecated Use StateCounties. Returned JSON uses counties on API 2.2. */
 export type StateDistricts = StateCounties;
+
+/** Responses returned by the current SDK. */
+export type Ip = Ip24;
+export type City = City24;
+export type CityParent = CityParent24;
+export type CityNearest = CityNearest24;
+export type CitySearch = CitySearch24;
+export type CityNearby = CityNearby24;
+export type CityNearbyCoordinates = CityNearbyCoordinates24;
+export type CityList = CityList24;
+export type CityDistance = CityDistance24;
+export type CityRelations = CityRelations24;
+export type CompanyProfile = CompanyProfile24;
+export type CompanySearch = CompanySearch24;
+export type Hlr = Hlr24;
+export type Domain = Domain24;
+export type Time = Time24;
+export type TimeZones = TimeZones24;
+export type HolidayDate = HolidayDate24;
+export type Emoji = Emoji24;
+export type EmojiSearch = EmojiSearch24;
+export type EmojiBrowse = EmojiBrowse24;
+export type EmojiParse = EmojiParse24;
+export type IndustrySearch = IndustrySearch24;
+export type Useragent = Useragent24;
+export type Timezone = Time24;

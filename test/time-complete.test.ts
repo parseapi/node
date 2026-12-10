@@ -11,7 +11,7 @@ it('rejects invalid target arrays before dispatch, preserving valid order and du
  expect(fetch).not.toHaveBeenCalled();
  const targets = Object.freeze(['UTC', 'Asia/Tokyo', 'UTC']);
  expect(await parse.time('UTC', { targets })).toEqual({ targets: null });
- expect(new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('targets')).toBe('UTC,Asia/Tokyo,UTC');
+ expect(new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('to')).toBe('UTC,Asia/Tokyo,UTC');
 });
 
 it('preserves target observation states and zone discovery metadata', async () => {
@@ -33,13 +33,13 @@ it('rejects reserved source routes before dispatch', () => {
 });
 
 it('keeps rule provenance, exact resolution and null observations without inference', async () => {
- const payload = { "timezone_database_version": "2026c", "resolution": { "kind": "gap", "policy": "earlier", "adjustment_seconds": -1800, "alternatives": [{ "at": "1970-01-01T00:00:00.123+00:00", "unix": 0, "offset": "+00:00" }, { "at": "1970-01-01T00:30:00.123+00:00", "unix": 1800, "offset": "+00:00" }], "future": true } };
+ const payload = { "resolution": { "kind": "gap", "policy": "earlier", "adjustment_seconds": -1800, "alternatives": [{ "datetime": "1970-01-01T00:00:00.123+00:00", "unix": 0, "offset": "+00:00" }, { "datetime": "1970-01-01T00:30:00.123+00:00", "unix": 1800, "offset": "+00:00" }], "future": true } };
  const parse = parseAPI('fixture', { fetch: async () => new Response(JSON.stringify(payload)) });
  const result = await parse.time('UTC', { to: 'UTC', deep: true });
- expect(result?.timezone_database_version).toBe('2026c');
+ expect(result?.resolution?.kind).toBe('gap');
  expect(result?.resolution?.adjustment_seconds).toBe(-1800);
  expect(result?.resolution?.alternatives?.[0]?.unix).toBe(0);
- expect(result?.resolution?.alternatives?.[0]?.at).toContain('.123');
+ expect(result?.resolution?.alternatives?.[0]?.datetime).toContain('.123');
  expect(result).toEqual(payload);
 });
 

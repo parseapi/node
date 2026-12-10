@@ -15,8 +15,8 @@ it('preserves unknown availability and partial registration in one ordinary requ
 		expect(result, name).toEqual(body);
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.url.pathname).toBe('/domain/b%C3%BCcher.example');
-		expect(calls[0]!.url.search).toBe('?deep=true');
-		expect(new Headers(calls[0]!.options?.headers).get('X-API-Version')).toBe('2.2.0');
+		expect(calls[0]!.url.search).toBe('');
+		expect(new Headers(calls[0]!.options?.headers).get('X-API-Version')).toBe('2.4.0');
 		expect(new Headers(calls[0]!.options?.headers).get('X-API-Key')).toBe('fixture');
 	}
 });
@@ -38,7 +38,7 @@ it('does not infer false or empty lists from partial registration', async () => 
 });
 
 it('uses nullable ordinary Domain availability and the current Stack model', () => {
-	expectTypeOf<Domain['available']>().toEqualTypeOf<boolean | null>();
+	expectTypeOf<Domain['registered']>().toEqualTypeOf<boolean | null>();
 	expectTypeOf<Stack>().not.toHaveProperty('pages');
 	expectTypeOf<Stack>().not.toHaveProperty('scope');
 	expectTypeOf<Stack>().not.toHaveProperty('scope');
@@ -66,7 +66,7 @@ it('keeps ordinary error and cancellation handling on the existing transport', a
 export async function existingStrictApp(client: ReturnType<typeof parseAPI>) {
 	const domainCall: (domain: string, options?: DomainOptions) => Promise<Domain> = client.domain;
 	const oldDomain = await domainCall('example.com');
-	const known: boolean | null = oldDomain.available;
+	const known: boolean | null = oldDomain.registered;
 	const oldStack = await client.stack('example.com');
 	const checkedAt: string | null = oldStack.checked_at;
 	const currentView: Stack = await client.stack('example.com');

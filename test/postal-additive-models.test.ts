@@ -9,7 +9,7 @@ it('reads already-served Postal fields without changing legacy values or adding 
   const client = parseAPI('fixture', { retries: 0, fetch: async input => {
    calls++; const url = new URL(String(input));
    expect(url.pathname).toBe('/postal/10001');
-   expect(url.searchParams.get('country')).toBe('US'); expect(url.searchParams.get('deep')).toBe('true');
+   expect(url.searchParams.get('country')).toBe('US'); expect(url.searchParams.get('deep')).toBeNull();
    return new Response(JSON.stringify(fixture));
   } });
   const result = await client.postal('10001', { country: 'US', deep: true });

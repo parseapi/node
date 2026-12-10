@@ -7,7 +7,7 @@ it('uses canonical and preserved legacy paths with 2.2 County results without du
   const list = { state: 'ENG', country: 'GB', counties: [county] };
   const client = parseAPI('fixture', { fetch: async (input, init) => {
     const url = new URL(String(input)); calls.push(url);
-    expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.2.0');
+    expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.4.0');
     return Response.json(/\/(?:counties|districts)$/.test(url.pathname) ? list : county);
   } });
   for (const call of [client.county, client.district]) {
@@ -33,7 +33,7 @@ it('preserves legacy routes and raw responses when an existing adapter explicitl
   const client = parseAPI('fixture', { fetch: async (input, init) => {
     const url = new URL(String(input));
     const headers = new Headers(init?.headers);
-    expect(headers.get('X-API-Version')).toBe('2.2.0');
+    expect(headers.get('X-API-Version')).toBe('2.4.0');
     // Public MCP api21 uses its own fetch adapter to retain this exact pin.
     headers.set('X-API-Version', '2.1.0');
     calls.push({ path: url.pathname, version: headers.get('X-API-Version') });

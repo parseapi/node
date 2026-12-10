@@ -44,9 +44,9 @@ it('decodes the approved Industry search without duplicating its Deep facts or a
  const calls: URL[] = [];
  const client = parseAPI('fixture', { fetch: async input => { calls.push(new URL(String(input))); return Response.json(fixtures.industry_search); } });
  const result = await client.industry.search('coffee shop', { deep: true, limit: 2 });
- expect(calls).toHaveLength(1); expect(calls[0]?.pathname).toBe('/industry'); expect(calls[0]?.searchParams.get('deep')).toBe('true');
+ expect(calls).toHaveLength(1); expect(calls[0]?.pathname).toBe('/industry'); expect(calls[0]?.searchParams.get('deep')).toBeNull();
  expect(result).toMatchObject({country:'US',year:2022,q:'coffee shop'});
- expect(result.results[0]).toHaveProperty('children'); expect(result.results[0]).not.toHaveProperty('exclusion_codes');
- expect(result.results[0]?.match?.text).toBe('Coffee shops, on premise brewing');
- expect(result.results[0]?.children).toEqual([]); expect(result.results[0]?.exclusions).toHaveLength(3);
+ expect(result.industries[0]).toHaveProperty('children'); expect(result.industries[0]).not.toHaveProperty('exclusion_codes');
+ expect(result.industries[0]?.match?.text).toBe('Coffee shops, on premise brewing');
+ expect(result.industries[0]?.children).toEqual([]); expect(result.industries[0]?.exclusions).toHaveLength(3);
 });

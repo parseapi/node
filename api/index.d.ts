@@ -28,7 +28,7 @@ export interface IpDeep {
   census_division?: string | null;
   census_region?: string | null;
 }
-export interface Ip extends Omit<Deep<IpDeep>, 'asn' | 'asn_name' | 'continent' | 'country' | 'country_name' | 'ip'> {
+interface IpFields extends Omit<Deep<IpDeep>, 'asn' | 'asn_name' | 'continent' | 'country' | 'country_name' | 'ip'> {
   ip: string;
   country: string | null;
   country_name: string | null;
@@ -36,20 +36,25 @@ export interface Ip extends Omit<Deep<IpDeep>, 'asn' | 'asn_name' | 'continent' 
   asn: string | null;
   asn_name: string | null;
 }
+/** IP lookup or self-lookup with HTTP 2.4 explicitly selected. */
+export type Ip24 = Omit<IpFields, 'asn'> & {
+  asn: number | null;
+};
 export interface Continent {
   continent: string;
-  name: string;
-  region: string;
-  subregion: string;
+  name: string | null;
+  region: string | null;
+  subregion: string | null;
   population: number | null;
   /** @deprecated No longer returned. Retained for source compatibility. */
   population_period?: string | null;
   area: number | null;
-  emoji: string;
+  emoji: string | null;
 }
 export interface ContinentCountryItem {
-  country: string;
-  name: string;
+  flag?: string | null;
+  country: string | null;
+  name: string | null;
   emoji?: string | null;
   calling_code?: string | null;
 }
@@ -59,9 +64,9 @@ export interface ContinentCountries {
 }
 export interface Country extends Omit<Deep<CountryDeep>, 'blocs' | 'borders' | 'calling_code' | 'capital' | 'capital_lat' | 'capital_lon' | 'continent' | 'country' | 'currency' | 'currency_name' | 'currency_symbol' | 'demonym' | 'emoji' | 'flag' | 'full_name' | 'iso3' | 'iso_alpha3' | 'iso_numeric' | 'languages' | 'name' | 'name_full' | 'name_local' | 'numeric' | 'postal_format' | 'postal_regex' | 'region' | 'subregion' | 'timezones'> {
   country: string;
-  name: string;
+  name: string | null;
   name_local: string | null;
-  continent: string;
+  continent: string | null;
   currency: string | null;
   currency_name: string | null;
   currency_symbol: string | null;
@@ -107,8 +112,8 @@ export interface CountryTax {
   rate: number | null;
 }
 export interface CountryStateItem {
-  state: string;
-  name: string;
+  state: string | null;
+  name: string | null;
   type: string | null;
 }
 export interface CountryStates {
@@ -122,14 +127,14 @@ export interface StateCapital {
 }
 export interface State extends Omit<Deep<StateDeep>, 'area_codes' | 'capital' | 'country' | 'country_name' | 'fips' | 'iso' | 'iso_code' | 'iso_subdivision' | 'latitude' | 'longitude' | 'name' | 'name_local' | 'state' | 'timezones' | 'type'> {
   state: string;
-  name: string;
+  name: string | null;
   name_local: string | null;
   type: string | null;
-  country: string;
+  country: string | null;
   country_name: string | null;
   latitude: number | null;
   longitude: number | null;
-  timezones: string[];
+  timezones: string[] | null;
   /** Full ISO 3166-2 subdivision code, including its country prefix. */
   iso_code?: string | null;
   /** @deprecated Earlier server spelling. Read iso_code on the current contract. */
@@ -155,28 +160,28 @@ export interface StateCountyDeep {
 export interface StateCounties {
   state: string;
   state_name: string | null;
-  country: string;
+  country: string | null;
   country_name: string | null;
   counties: StateCountyItem[];
 }
 export interface County extends Omit<Deep<CountyDeep>, 'country' | 'country_name' | 'county' | 'latitude' | 'longitude' | 'name' | 'state' | 'state_name' | 'timezones' | 'type'> {
-  county: string;
+  county: string | null;
   /** Full ISO 3166-2 code for this exact county, or null when unassigned or unknown. */
   iso_code?: string | null;
-  name: string;
+  name: string | null;
   type: string | null;
   state: string | null;
   state_name: string | null;
-  country: string;
+  country: string | null;
   country_name: string | null;
   latitude: number | null;
   longitude: number | null;
-  timezones: string[];
+  timezones: string[] | null;
 }
-export interface City extends Omit<Deep<CityDeep>, 'country' | 'country_name' | 'county' | 'county_name' | 'grain' | 'id' | 'latitude' | 'longitude' | 'match' | 'name' | 'name_local' | 'name_romanized' | 'parent' | 'romanization_language' | 'state' | 'state_name' | 'timezone' | 'type'> {
+interface CityFields extends Omit<Deep<CityDeep>, 'country' | 'country_name' | 'county' | 'county_name' | 'grain' | 'id' | 'latitude' | 'longitude' | 'match' | 'name' | 'name_local' | 'name_romanized' | 'parent' | 'romanization_language' | 'state' | 'state_name' | 'timezone' | 'type'> {
   /** Present for explicit search matching when the server returns suggestion evidence. */
   match?: CityMatch;
-  name: string;
+  name: string | null;
   name_local: string | null;
   name_romanized?: string | null;
   romanization_language?: string | null;
@@ -185,25 +190,36 @@ export interface City extends Omit<Deep<CityDeep>, 'country' | 'country_name' | 
   state_name: string | null;
   county: string | null;
   county_name: string | null;
-  country: string;
+  country: string | null;
   country_name: string | null;
   latitude: number | null;
   longitude: number | null;
   timezone: string | null;
   /** Minted parse id (`city_` + 12 chars). Stable pin via `/city/id/{id}`. */
-  id: string;
-  /** Returned with hierarchy=true. Null means the layer has not been reviewed. */
+  id: string | null;
+  /** Null means the layer has not been reviewed. */
   grain?: CityGrain | null;
   /** Reviewed immediate parent; null when no reviewed relationship exists. */
   parent?: CityParent | null;
 }
+/** Full HTTP 2.4 City records include their hierarchy and official spelling on every plan. */
+export type City24 = Omit<CityFields, 'grain' | 'parent'> & Required<Pick<CityFields, 'name_romanized' | 'romanization_language'>> & {
+  level: CityLevel | null;
+  parent: CityParent24 | null;
+};
+export type CityParent24 = Omit<CityParentFields, 'grain'> & {
+  level: CityLevel | null;
+};
+export type CityNearest24 = City24 & Pick<CityNearestFields, 'distance' | 'distance_mi'>;
 /** Nearest-city lookups add the distance from the query point. */
-export interface CityNearest extends City {
+interface CityNearestFields extends CityFields {
   distance: number;
   distance_mi: number;
 }
-export interface CitySearch {
+interface CitySearchFields {
   q: string;
+  /** Search strategy returned by the explicit 2.4 spelling search. */
+  match?: 'exact' | 'prefix' | 'fuzzy';
   country?: string;
   state?: string;
   type?: string;
@@ -213,10 +229,10 @@ export interface CitySearch {
   /** Present with page=true or a continuation cursor; null when this is the last page. */
   next_cursor?: string | null;
 }
-export interface CityNearby {
-  city: string;
+interface CityNearbyFields {
+  city: string | null;
   state: string | null;
-  country: string;
+  country: string | null;
   radius: number;
   unit: string;
   nearby: CityNearest[];
@@ -313,6 +329,10 @@ export interface Email extends Omit<Deep<EmailDeep>, 'didyoumean' | 'disposable'
   role: boolean;
   disposable: boolean;
 }
+/** Complete result from the explicit mailbox verification operation. */
+export type EmailVerification = Email & Required<EmailDeep> & {
+  status: 'deliverable' | 'undeliverable' | 'risky' | 'unknown';
+};
 export interface Phone extends Omit<Deep<PhoneDeep>, 'country' | 'international' | 'national' | 'phone' | 'type' | 'valid'> {
   phone: string | null;
   valid: boolean;
@@ -340,7 +360,7 @@ export interface Caller extends Partial<Pick<Phone, 'national' | 'international'
   /** CNAM record verbatim (all-caps telco artifact). Null when no record, outside NANP, or invalid. */
   caller: string | null;
 }
-export interface Hlr extends Partial<Pick<Phone, 'national' | 'international' | 'type' | 'state' | 'state_name' | 'timezone'>>, Omit<Deep<HlrDeep>, 'connected' | 'country' | 'live' | 'phone' | 'valid'> {
+interface HlrFields extends Partial<Pick<Phone, 'national' | 'international' | 'type' | 'state' | 'state_name' | 'timezone'>>, Omit<Deep<HlrDeep>, 'connected' | 'country' | 'live' | 'phone' | 'valid'> {
   phone: string | null;
   valid: boolean;
   country: string | null;
@@ -349,6 +369,11 @@ export interface Hlr extends Partial<Pick<Phone, 'national' | 'international' | 
   /** Handset reachable at the last check. Null means unconfirmed, never no. */
   connected: boolean | null;
 }
+/** Explicit HTTP 2.4 HLR response. An unknown status is null. */
+export type Hlr24 = Omit<HlrFields, 'live' | 'connected'> & HlrDeep & {
+  assigned: boolean | null;
+  reachable: boolean | null;
+};
 export interface MxRecord {
   priority: number;
   host: string;
@@ -385,10 +410,11 @@ export interface DomainRegistration {
 export interface DomainDeep {
   registration: DomainRegistration;
 }
-export interface Domain extends Omit<Deep<DomainDeep>, 'available' | 'domain'> {
+/** Domain lookup in HTTP 2.4.0. */
+export interface Domain24 extends Partial<DomainDeep> {
   domain: string;
-  /** true means unregistered, false means registered, null means unknown. */
-  available: boolean | null;
+  /** True for a registry record, false for a confirmed absence, null when unknown. */
+  registered: boolean | null;
 }
 /** Network identity for an autonomous system number. */
 export interface Asn {
@@ -455,6 +481,25 @@ export interface UseragentEngineDeep {
   name: string | null;
   version: string | null;
 }
+/** The complete HTTP 2.4.0 UserAgent response. */
+export interface Useragent24 {
+  useragent: string;
+  client: (UseragentBrowserDeep & {
+    category: string | null;
+    vendor: string | null;
+    url: string | null;
+    engine: UseragentEngineDeep | null;
+    brands: UseragentBrowserBrand[];
+  }) | null;
+  device: (Omit<UseragentDeviceDeep, 'cpu' | 'touchscreen'> & {
+    architecture: string | null;
+    touchscreen: boolean;
+  }) | null;
+  os: UseragentOsDeep | null;
+  bot: boolean;
+  mobile: boolean;
+  headless: boolean;
+}
 export interface UseragentDeep {
   device: UseragentDeviceDeep;
   os: UseragentOsDeep;
@@ -464,19 +509,10 @@ export interface UseragentDeep {
   bot?: Record<string, unknown>;
   ai?: boolean;
 }
-export interface Useragent extends Omit<Deep<UseragentDeep>, 'bot' | 'browser' | 'device' | 'mobile' | 'os' | 'useragent'> {
-  useragent: string;
-  device: Pick<UseragentDeviceDeep, 'type'> & Deep<Omit<UseragentDeviceDeep, 'type'>>;
-  os: Pick<UseragentOsDeep, 'name'> & Deep<Omit<UseragentOsDeep, 'name'>>;
-  browser: Pick<UseragentBrowserDeep, 'name'> & Deep<Omit<UseragentBrowserDeep, 'name'>>;
-  bot: boolean;
-  mobile: boolean;
-  bot_details?: Record<string, unknown> | null;
-}
 /** One language by BCP 47 shortest code (en) or ISO 639-3 (eng). Codes are lowercase. */
 export interface Language extends Omit<Deep<LanguageDeep>, 'countries' | 'direction' | 'iso3' | 'iso_alpha3' | 'language' | 'name' | 'name_local' | 'script'> {
   language: string;
-  name: string;
+  name: string | null;
   name_local: string | null;
   script: string | null;
   direction: 'ltr' | 'rtl' | string;
@@ -497,14 +533,14 @@ export interface Name extends Omit<Deep<NameDeep>, 'first' | 'last' | 'middle' |
   suffix: string | null;
 }
 export interface TimezoneNextDst {
-  at: string;
-  dst: boolean;
-  offset: string;
-  abbreviation: string;
+  at?: string;
+  dst?: boolean;
+  offset?: string;
+  abbreviation?: string | null;
 }
-export interface Timezone extends Omit<Deep<TimezoneDeep>, 'abbreviation' | 'at' | 'dst' | 'latitude' | 'longitude' | 'offset' | 'timezone' | 'to' | 'unix'> {
-  latitude?: number;
-  longitude?: number;
+interface TimezoneFields extends Omit<Deep<TimezoneDeep>, 'abbreviation' | 'at' | 'dst' | 'latitude' | 'longitude' | 'offset' | 'timezone' | 'to' | 'unix'> {
+  latitude?: number | null;
+  longitude?: number | null;
   timezone: string | null;
   abbreviation: string | null;
   offset: string | null;
@@ -517,25 +553,36 @@ export interface Timezone extends Omit<Deep<TimezoneDeep>, 'abbreviation' | 'at'
   to?: TimezoneConversionTarget | null;
 }
 /** Current time and timezone facts. Unresolved or ambiguous sources keep clock fields null. */
-export interface Time extends Timezone {
+interface TimeFields extends TimezoneFields {
   /** Present only for explicit location selectors. Ambiguous or missing results retain null clock fields. */
   location?: TimeLocation;
   /** With targets only. Order and duplicates are preserved. Null means the source timezone is unresolved. */
   targets?: TimezoneConversionTarget[] | null;
 }
-/** Available timezone identifiers. */
-export interface TimeZones {
-  timezone_database_version?: string;
-  timezones?: string[];
-  /** Present with details=true. The one instant used for all rows. */
-  at?: string;
-  zones?: TimeZoneEntry[];
+/** Explicit HTTP 2.4 uses datetime for instants on the clock and its nested transitions. */
+type TimeDatetimeFields<T> = T extends (infer Item)[] ? TimeDatetimeFields<Item>[] : T extends object ? { [K in keyof T as K extends 'at' ? 'datetime' : K]: TimeDatetimeFields<T[K]>; } : T;
+export type Time24 = TimeDatetimeFields<Omit<TimeFields, 'to' | 'targets' | 'location' | 'timezone_database_version'>> & {
+  /** Converted clocks in request order, or null when the source timezone is unresolved. */
+  to?: TimeDatetimeFields<TimezoneConversionTarget>[] | null;
+  location?: ({
+    status: 'resolved';
+  } & Pick<TimeLocationCandidate, 'id' | 'name' | 'country' | 'state' | 'latitude' | 'longitude'>) | {
+    status: 'ambiguous' | 'not_found';
+    input: TimeLocationInput;
+    candidates: TimeLocationCandidate[];
+    truncated: boolean;
+  };
+};
+/** HTTP 2.4 evaluates the whole list at one instant and always returns zone records. */
+export interface TimeZones24 {
+  datetime: string;
+  zones: TimeZoneEntry[];
 }
 export interface TimeZoneEntry {
   timezone: string;
   countries: string[];
   area: string | null;
-  abbreviation: string;
+  abbreviation: string | null;
   offset: string;
   offset_seconds: number;
   dst: boolean;
@@ -591,14 +638,17 @@ export interface Holiday {
   substitute: boolean;
 }
 export interface HolidayYear {
+  month?: number | null;
   country: string;
   year: number;
   holidays: Holiday[];
 }
-export interface HolidayDate {
+/** Single-day lookup in HTTP 2.4.0. */
+export interface HolidayDate24 {
   country: string;
   date: string;
-  holiday: Holiday | null;
+  holidays: Holiday[];
+  completeness?: 'partial';
 }
 export interface Elevation {
   latitude: number;
@@ -765,19 +815,19 @@ export interface EmojiSkin {
   unicode: string | null;
   hex: string | null;
 }
-export interface Emoji extends Omit<Deep<EmojiDeep>, 'category' | 'emoji' | 'name' | 'shortcodes'> {
+interface EmojiFields extends Omit<Deep<EmojiDeep>, 'category' | 'emoji' | 'name' | 'shortcodes'> {
   emoji: string;
-  name: string;
+  name: string | null;
   shortcodes: string[];
   category: string | null;
 }
-export interface EmojiSearch {
-  q: string;
+interface EmojiSearchFields {
+  q?: string;
   emojis: Emoji[];
   total?: number;
   next_offset?: number | null;
 }
-export interface EmojiBrowse {
+interface EmojiBrowseFields {
   emojis: Emoji[];
   total: number;
   next_offset: number | null;
@@ -890,6 +940,7 @@ export interface EmojiUnresolved extends EmojiPosition {
   reason: 'unknown' | 'ambiguous' | 'unavailable';
 }
 export interface Address {
+  electoral?: PointElectoral | null;
   address: string | null;
   valid: boolean;
   registered: boolean | null;
@@ -1005,7 +1056,7 @@ export interface CompanyProfileEmployees {
   scope: string;
   /** Open string, currently reported. */
   method?: string;
-  approximate: boolean;
+  approximate?: boolean;
 }
 /** Legal form recorded by a register; codes remain open strings. */
 export interface CompanyProfileRegistrationLegalForm {
@@ -1067,7 +1118,7 @@ export interface CompanyPhoneNumber {
 }
 export interface CompanyEmailAddress {
   address: string;
-  type: string | null;
+  type?: string | null;
 }
 /** Directory detail, distinct from national-number CompanyDeep. Missing or null facts remain unknown. */
 export interface CompanyProfileDeep {
@@ -1099,7 +1150,7 @@ export interface CompanyProfileDeep {
   registrations?: CompanyProfileRegistration[] | null;
   sources?: CompanyProfileSource[] | null;
 }
-export interface CompanyProfile extends Omit<Deep<CompanyProfileDeep>, 'address' | 'country' | 'id' | 'listings' | 'name' | 'website'> {
+interface CompanyProfileFields extends Omit<Deep<CompanyProfileDeep>, 'address' | 'country' | 'id' | 'listings' | 'name' | 'website'> {
   id: string;
   name: string;
   country: string | null;
@@ -1118,10 +1169,25 @@ export interface CompanyMatch {
 export interface CompanyCandidate extends CompanyProfile {
   match: CompanyMatch;
 }
-export interface CompanySearch {
-  companies: CompanyCandidate[];
+export type CompanyProfile24 = Omit<CompanyProfileFields, 'founded' | 'employees' | 'socials' | 'social_profiles' | 'phone_numbers'> & {
+  founded?: number;
+  employees?: Omit<CompanyProfileEmployees, 'approximate'> | null;
+  social_profiles?: {
+    url: string;
+    platform?: string | null;
+    handle?: string | null;
+  }[];
+  phone_numbers?: (Omit<CompanyPhoneNumber, 'type'> & {
+    type?: string;
+  })[];
+};
+/** Follow next as a path on the same API with the same credentials and version. */
+export type CompanySearch24 = {
+  companies: (CompanyProfile24 & {
+    match: CompanyMatch;
+  })[];
   next: string | null;
-}
+};
 /** A direct child industry code. */
 export interface NaicsChild {
   naics: string;
@@ -1503,19 +1569,21 @@ export type IndustryCorrection = NaicsCorrection;
 export type IndustryDeep = NaicsDeep;
 export type IndustryExclusion = NaicsExclusion;
 export type IndustryMatch = NaicsMatch;
-export type IndustrySearch = NaicsSearch;
-export type IndustrySearchItem = NaicsSearchItem;
-export interface EmojiParse {
-  emojis: (Emoji & {
-    positions: EmojiPosition[];
+type IndustrySearchFields = NaicsSearch;
+/** Raw HTTP 2.4 search response for /industry and /naics. */
+export type IndustrySearch24 = Omit<IndustrySearchFields, 'results'> & {
+  industries: (IndustrySearchItem & {
+    match: NaicsMatch;
   })[];
-}
+};
+export type IndustrySearchItem = NaicsSearchItem;
 export interface EmojiConversion {
   text: string;
   unresolved: EmojiUnresolved[];
 }
-export type CityGrain = 'municipality' | 'subdivision' | 'locality' | 'metropolitan_area';
-export interface CityParent {
+export type CityLevel = 'municipality' | 'subdivision' | 'locality' | 'metropolitan_area';
+export type CityGrain = CityLevel;
+interface CityParentFields {
   id: string;
   name: string | null;
   name_local: string | null;
@@ -1564,19 +1632,67 @@ export interface CityCollection {
   radius?: number;
   unit?: string;
 }
-export interface CityList {
+interface CityListFields {
+  type?: string;
   cities: City[];
   next_cursor: string | null;
   country?: string;
   state?: string | null;
 }
-export interface CityRelations extends CityCollection {
+interface CityRelationsFields extends CityCollection {
   city_id: string;
   relationship: 'children' | 'ancestors' | 'siblings';
   coverage: 'partial';
   parent_id?: string | null;
 }
-export interface CityDistance {
+/** Raw HTTP 2.4 ancestors, children or siblings response. */
+export type CityRelations24 = Pick<CityRelationsFields, 'city_id' | 'relationship' | 'coverage' | 'parent_id'> & {
+  cities: City24[];
+  next: string | null;
+};
+export type CitySearch24 = Omit<CitySearchFields, 'cities' | 'grain' | 'next_cursor'> & {
+  level?: CityLevel;
+  cities: City24[];
+  next: string | null;
+};
+export type CityList24 = Omit<CityListFields, 'cities' | 'next_cursor'> & {
+  level?: CityLevel;
+  cities: City24[];
+  next: string | null;
+};
+export type CityNearbyCoordinates24 = Omit<CityNearbyCoordinatesFields, 'nearby' | 'next_cursor'> & {
+  nearby: CityNearest24[];
+  next: string | null;
+};
+export type CityNearby24 = Omit<CityNearbyFields, 'nearby' | 'next_cursor'> & {
+  nearby: CityNearest24[];
+  next: string | null;
+};
+export type CityDistance24 = Omit<CityDistanceFields, 'object'>;
+export type CityAmbiguityCandidate24 = Omit<CityAmbiguityCandidate, 'object'>;
+export interface EmojiVariant24 extends EmojiVariant {
+  unicode?: string | null;
+  hex?: string | null;
+}
+/** When profile details are included, variants contains the entire tone family in catalog order. */
+export type Emoji24 = Omit<EmojiFields, 'variants' | 'skins'> & {
+  variants?: EmojiVariant24[];
+};
+export type EmojiParse24 = {
+  emojis: (Emoji24 & {
+    positions: EmojiPosition[];
+  })[];
+};
+export type EmojiBrowse24 = Omit<EmojiBrowseFields, 'emojis' | 'next_offset'> & {
+  emojis: Emoji24[];
+  next: string | null;
+};
+export type EmojiSearch24 = Omit<EmojiSearchFields, 'emojis' | 'total' | 'next_offset'> & {
+  emojis: Emoji24[];
+  total: number;
+  next: string | null;
+};
+interface CityDistanceFields {
   object: 'city_distance';
   from: string;
   to: string;
@@ -1585,7 +1701,7 @@ export interface CityDistance {
   distance_mi: number | null;
   method: 'great_circle';
 }
-export interface CityNearbyCoordinates {
+interface CityNearbyCoordinatesFields {
   nearby: CityNearest[];
   next_cursor: string | null;
   latitude: number;
@@ -1594,12 +1710,12 @@ export interface CityNearbyCoordinates {
   unit: string;
 }
 export interface Currency {
-  currency: string;
+  currency: string | null;
   /** ISO 4217 numeric currency code. */
   iso_numeric?: number | null;
   /** @deprecated Older servers use numeric. Read iso_numeric on the current contract. */
   numeric?: number | null;
-  name: string;
+  name: string | null;
   name_plural?: string | null;
   symbol: string | null;
   symbol_native: string | null;
@@ -1610,11 +1726,11 @@ export interface CurrencyRate {
   base: string;
   quote: string;
   rate: number;
-  date: string;
+  date: string | null;
   /** With amount= only: echo of the amount asked. */
   amount?: number;
   /** With amount= only: amount times rate, rounded to the quote currency minor-unit digits. */
-  converted?: number;
+  converted?: number | null;
   source?: string;
 }
 export type CurrencyDeep = Record<string, never>;
@@ -1637,6 +1753,64 @@ export type StateDistrictItem = StateCountyItem;
 export type StateDistrictDeep = StateCountyDeep;
 /** @deprecated Use StateCounties. Returned JSON uses counties on API 2.2. */
 export type StateDistricts = StateCounties;
+/** Responses returned by the current SDK. */
+export type Ip = Ip24;
+export type City = City24;
+export type CityParent = CityParent24;
+export type CityNearest = CityNearest24;
+export type CitySearch = CitySearch24;
+export type CityNearby = CityNearby24;
+export type CityNearbyCoordinates = CityNearbyCoordinates24;
+export type CityList = CityList24;
+export type CityDistance = CityDistance24;
+export type CityRelations = CityRelations24;
+export type CompanyProfile = CompanyProfile24;
+export type CompanySearch = CompanySearch24;
+export type Hlr = Hlr24;
+export type Domain = Domain24;
+export type Time = Time24;
+export type TimeZones = TimeZones24;
+export type HolidayDate = HolidayDate24;
+export type Emoji = Emoji24;
+export type EmojiSearch = EmojiSearch24;
+export type EmojiBrowse = EmojiBrowse24;
+export type EmojiParse = EmojiParse24;
+export type IndustrySearch = IndustrySearch24;
+export type Useragent = Useragent24;
+export type Timezone = Time24;
+/** The code identifies the record type in a 2.4 exact-lookup conflict. */
+type LookupConflict24 = {
+  code: 'ambiguous_city';
+  matches: CityAmbiguityCandidate24[];
+} | {
+  code: 'ambiguous_company';
+  matches: {
+    id: string;
+    name: string;
+  }[];
+} | {
+  code: 'ambiguous_state';
+  matches: {
+    country: string;
+    state: string;
+    name: string;
+    type: string | null;
+  }[];
+} | {
+  code: 'ambiguous_county';
+  matches: {
+    country: string;
+    state: string | null;
+    county: string;
+    name: string;
+  }[];
+} | {
+  code: 'ambiguous_emoji';
+  matches: {
+    emoji: string;
+    name: string;
+  }[];
+};
 /** Every non-2xx response from the API. Branch on `code`, never on `message`. */
 export declare class ParseAPIError extends Error {
   /** HTTP status */
@@ -1650,6 +1824,13 @@ export declare class ParseAPIError extends Error {
   /** Original Retry-After response header, when supplied. */
   readonly retryAfter: string | null;
   candidates?: CityAmbiguityCandidate[];
+  matches?: LookupConflict24['matches'];
+  /** Country codes that can qualify a 2.4 ambiguous Postal lookup. */
+  countries?: string[];
+  /** After this check, code narrows matches to the corresponding resource type. */
+  hasMatches(): this is this & LookupConflict24;
+  /** Decode a parsed HTTP error, including when using raw 2.4 requests with fetch. */
+  static fromResponse(status: number, payload: unknown, retryAfter?: string | null): ParseAPIError;
   constructor(status: number, code: string, message: string, docs?: string | null, requestId?: string | null, retryAfter?: string | null);
 }
 /** Account-owned file workflows. File bytes travel directly to the returned upload URL. */
@@ -1717,6 +1898,9 @@ export interface BulkResult {
   [key: string]: unknown;
 }
 export interface BulkClient {
+  /** Create a job and return the signed URL for sending file bytes. */
+  prepareUpload(input: BulkUploadInput, options?: BulkRequestOptions): Promise<BulkUpload>;
+  /** Compatibility name for prepareUpload. */
   upload(input: BulkUploadInput, options?: BulkRequestOptions): Promise<BulkUpload>;
   preview(id: string, input?: BulkPreviewInput, options?: BulkRequestOptions): Promise<BulkPreview>;
   start(id: string, input: BulkStartInput, options?: BulkRequestOptions): Promise<BulkStatus>;
@@ -1725,12 +1909,13 @@ export interface BulkClient {
 }
 /** Create a Bulk client. Requests are never retried automatically, including upload creation. */
 export declare function createBulkClient(apiKey?: string, options?: BulkClientOptions): BulkClient;
+/** @deprecated Retained for source compatibility. VAT lookups have been retired. */
+type RetiredVatOperation = 'vat';
 /** A proposed task contains operation counts, never lookup inputs. */
 export interface PreflightOperation {
-  operation: 'email' | 'domain' | 'dns' | 'mx' | 'country' | 'vat' | 'carrier' | 'caller' | 'hlr' | 'ip' | 'phone' | 'postal';
+  operation: 'email' | 'email_verify' | 'domain' | 'dns' | 'mx' | 'country' | 'carrier' | 'caller' | 'hlr' | 'ip' | 'phone' | 'postal' | RetiredVatOperation;
   /** Positive integer, at most 100000. */
   count: number;
-  deep?: boolean;
 }
 export interface PreflightTask {
   /** One to twenty rows, totaling at most 100000 lookups. */
@@ -1741,7 +1926,6 @@ export interface PreflightTask {
 export interface PreflightOperationEstimate {
   operation: string;
   count: number;
-  deep: boolean;
   permitted: boolean;
   reason: string | null;
   /** Attempts per lookup under the default SDK retry policy. */
@@ -1796,13 +1980,13 @@ export interface PreflightSpendCapacity {
   reset_at: number;
 }
 /** A credential-specific estimate. Counters are advisory and can change during execution. */
+export type Preflight24 = Preflight;
 export interface Preflight {
   schema_version: string;
   api_version: string;
   /** ISO 8601 evaluation time. */
   evaluated_at: string;
   estimate_only: true;
-  supported: boolean;
   /** Permission for the requested features, separate from available capacity. */
   permitted: boolean;
   operations: PreflightOperationEstimate[];
@@ -1838,7 +2022,6 @@ export interface AgentTaskInput {
 export interface AgentTaskLookupInput {
   operation: PreflightOperation['operation'];
   value: string;
-  deep?: boolean;
   country?: string;
 }
 export interface AgentTask {
@@ -1858,7 +2041,6 @@ export interface AgentTask {
   };
   operations: {
     operation: string;
-    deep: boolean;
     count: number;
     allocated: number;
     completed: number;
@@ -1873,7 +2055,6 @@ export interface AgentTaskResult<T = unknown> {
     task_id: string;
     request_id: string;
     operation: string;
-    deep: boolean;
     metered_unit: boolean;
     additional_cost_usd: string;
     checked_at: string;
@@ -1881,6 +2062,13 @@ export interface AgentTaskResult<T = unknown> {
     retry_after?: string;
   };
 }
+export interface EmojiCatalogSearchPage {
+  q: string;
+  emojis: Emoji[];
+  total: number;
+  next_offset: number | null;
+}
+export type EmojiCatalogBrowsePage = Omit<EmojiCatalogSearchPage, 'q'>;
 export interface EmojiCatalogLookupOptions {
   deep?: boolean;
   shortcodeSource?: string;
@@ -1935,8 +2123,8 @@ export declare class EmojiCatalog {
   /** Filters, local record count and whether this download contains the full server inventory. */
   scope(): EmojiCatalogScope;
   lookup(input: string, options?: EmojiCatalogLookupOptions): Emoji;
-  search(query: string, options?: EmojiCatalogSearchOptions): EmojiSearch;
-  browse(options?: EmojiCatalogSearchOptions): EmojiBrowse;
+  search(query: string, options?: EmojiCatalogSearchOptions): EmojiCatalogSearchPage;
+  browse(options?: EmojiCatalogSearchOptions): EmojiCatalogBrowsePage;
   /** Unknown and ambiguous inputs remain literal; positions refer to untouched input. */
   convert(text: string, options: EmojiCatalogConvertOptions): EmojiConversion;
   /** Whole-grapheme predicate. Use parse() to extract emoji from prose with positions. */
@@ -1969,7 +2157,7 @@ export interface ParseAPIOptions {
   /** Custom fetch implementation (instrumentation, proxies). */
   fetch?: typeof fetch;
 }
-/** IP enrichment is included with a paid plan. `deep` does not use a separate check meter. */
+/** IP enrichment is automatically included on eligible plans. */
 export type IpOptions = LanguageOption & DeepOption & RequestOptions;
 export type IpSelfOptions = LanguageOption & DeepOption & RequestOptions;
 export type ContinentOptions = LanguageOption & RequestOptions;
@@ -2041,6 +2229,11 @@ export type AddressSearchOptions = {
   /** Actual end-user IP as an optional locality hint for server-side calls. */
   ip?: string;
 } & RequestOptions;
+/** Compatibility for callers using a retired national registration number. */
+type NationalCompanyLookup = {
+  /** @deprecated Search with company.search() and use company.get(id) for the selected profile. */
+  (number: string, opts?: CompanyOptions): Promise<Company>;
+};
 export type CompanyOptions = LanguageOption & {
   country?: string;
 } & DeepOption & RequestOptions;
@@ -2068,19 +2261,22 @@ export type CompanySearchOptions = {
   cursor?: string;
 } & DeepOption & RequestOptions;
 /** `deep: true` requests a metered deliverability check. No automatic retries by default. */
-export type EmailOptions = DeepOption & RequestOptions;
-/** Country resolves national-number ambiguity. Deep adds numbering-plan geography on paid plans; existing accounts retain their current Deep access. */
+export type EmailOptions = RequestOptions & {
+  /** @deprecated Use email.verify() for a metered check. */
+  deep?: boolean;
+};
+/** Country resolves national-number ambiguity. Available numbering-plan geography is included. */
 export type PhoneOptions = {
   country?: string;
 } & DeepOption & RequestOptions;
-/** Deep discloses location detail within the same carrier unit. */
+/** Available location detail is included within the same carrier unit. */
 export type CarrierOptions = {
   country?: string;
 } & DeepOption & RequestOptions;
 export type CallerOptions = {
   country?: string;
 } & RequestOptions;
-/** Look up phone status at the last check. Live means assigned and connected means reachable at that check. Cached results may be returned. Null means unconfirmed. Deep adds network diagnostics within the same metered lookup. No automatic retries by default. */
+/** Look up phone status at the last check. Read assigned and reachable for the last check. Cached results may be returned. Null means unconfirmed. This check includes network diagnostics within the same metered lookup. No automatic retries by default. */
 export type HlrOptions = {
   country?: string;
 } & DeepOption & RequestOptions;
@@ -2105,13 +2301,13 @@ export type IndustrySearchOptions = {
   limit?: number;
 } & DeepOption & RequestOptions;
 export type LanguageOptions = LanguageOption & DeepOption & RequestOptions;
-/** Country scopes paid deep gender evidence. Name locale selects formatting rules without changing parsing. */
+/** Country scopes gender evidence. Name locale selects formatting rules without changing parsing. */
 export type NameOptions = {
   country?: string;
   /** CLDR name-formatting locale, such as en or ja. Defaults to en. */
   name_locale?: string;
 } & DeepOption & RequestOptions;
-/** Local time or same-instant conversion. Optional detail is included on paid plans in the same pooled request; existing accounts retain their current Deep access. */
+/** Local time or same-instant conversion. Eligible detail is included in the same request. */
 export type TimeOptions = LanguageOption & {
   ip?: string;
   city?: string;
@@ -2121,22 +2317,26 @@ export type TimeOptions = LanguageOption & {
   icao?: string;
   unlocode?: string;
   address?: string;
-  /** ISO timestamp. With to or targets, an offsetless value is source wall time. Otherwise it is UTC. */
+  /** ISO timestamp. With to, an offsetless value is source wall time. Otherwise it is UTC. */
+  datetime?: string;
+  /** @deprecated Use datetime. */
   at?: string;
   /** Destination IANA timezone. The target has the same unix instant. */
-  to?: string;
-  /** One to ten destination IDs, preserving order and duplicates. Use instead of to. */
+  to?: string | readonly string[];
+  /** @deprecated Pass one or more zones with `to`. */
   targets?: readonly string[];
   /** Offsetless conversion clock changes: compatible (default), earlier, later, or reject. Explicit offsets select the instant directly. */
   disambiguation?: 'compatible' | 'earlier' | 'later' | 'reject';
 } & DeepOption & RequestOptions;
-/** Local time or same-instant conversion. Optional detail is included on paid plans in the same pooled request; existing accounts retain their current Deep access. */
+/** Local time or same-instant conversion. Eligible detail is included in the same request. */
 export type TimeAtOptions = LanguageOption & {
-  /** ISO timestamp. With to or targets, an offsetless value is source wall time. Otherwise it is UTC. */
+  /** ISO timestamp. With to, an offsetless value is source wall time. Otherwise it is UTC. */
+  datetime?: string;
+  /** @deprecated Use datetime. */
   at?: string;
   /** Destination IANA timezone. The target has the same unix instant. */
-  to?: string;
-  /** One to ten destination IDs, preserving order and duplicates. Use instead of to. */
+  to?: string | readonly string[];
+  /** @deprecated Pass one or more zones with `to`. */
   targets?: readonly string[];
   /** Offsetless conversion clock changes: compatible (default), earlier, later, or reject. Explicit offsets select the instant directly. */
   disambiguation?: 'compatible' | 'earlier' | 'later' | 'reject';
@@ -2151,17 +2351,19 @@ export type TimeZonesOptions = {
   dst?: boolean;
   /** Whether a DST-flagged state occurs in the UTC calendar year containing at. */
   observes_dst?: boolean;
+  datetime?: string;
+  /** @deprecated Use datetime. */
   at?: string;
+  /** @deprecated Zone details are automatic. */
   details?: boolean;
   sort?: 'timezone' | 'offset';
 } & RequestOptions;
 export type TimezoneOptions = LanguageOption & {
+  datetime?: string;
   at?: string;
-  to?: string;
+  to?: string | readonly string[];
 } & DeepOption & RequestOptions;
-export type TimezoneAtOptions = LanguageOption & {
-  at?: string;
-} & DeepOption & RequestOptions;
+export type TimezoneAtOptions = TimezoneOptions;
 export type DateOptions = LanguageOption & {
   format?: 'mdy' | 'dmy';
   to?: string;
@@ -2174,9 +2376,9 @@ export type HolidayOptions = {
 } & RequestOptions;
 export type HolidayDateOptions = RequestOptions;
 export type ElevationOptions = RequestOptions;
-/** Resolve the country, state, county and timezone at coordinates. Deep adds terrain, compact nearest-city context and supported electoral detail on paid plans; existing accounts retain their current Deep access. The timezone ID stays in core. The nearest city is null when none is within 200 km. */
+/** Resolve the country, state, county and timezone at coordinates. Eligible plans include terrain, compact nearest-city context and supported electoral detail on paid plans; existing accounts retain their current Deep access. The timezone ID stays in core. The nearest city is null when none is within 200 km. */
 export type PointOptions = LanguageOption & DeepOption & RequestOptions;
-/** Get current conditions in metric and imperial units. Paid deep adds specialist current measurements, forecasts and related detail. With deep, date selects a past UTC day (YYYY-MM-DD) in history alongside current conditions. Date alone does not request history. */
+/** Get current conditions in metric and imperial units. Eligible plans include specialist current measurements, forecasts and related detail. A date selects a past UTC day (YYYY-MM-DD) in history alongside current conditions. */
 export type WeatherOptions = DeepOption & {
   /** Past UTC day, YYYY-MM-DD. Requires paid deep and populates history alongside current. */
   date?: string;
@@ -2199,15 +2401,16 @@ export type EmojiBrowseOptions = EmojiSearchOptions;
 export type EmojiParseOptions = LanguageOption & DeepOption & RequestOptions;
 export type EmojiConvertOptions = RequestOptions & {
   direction: 'to_shortcodes' | 'to_emoji';
-  shortcodeSource: 'cldr' | 'github' | 'slack' | 'discord';
+  shortcodeSource?: 'cldr' | 'github' | 'slack' | 'discord';
 };
 interface DeepOption {
-  /** Request endpoint-specific enrichment. Email checks are metered. Reference depth can be pooled or included with a paid plan. See the operation's help. */
+  /** @deprecated Profile fields are automatic in HTTP 2.4. */
   deep?: boolean;
 }
 export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
   /** Create a bounded task. Reuse the same request ID and inputs on retries. */
   task: ((input: AgentTaskInput, requestId: string, opts?: RequestOptions) => Promise<AgentTask>) & {
+    create: (input: AgentTaskInput, requestId: string, opts?: RequestOptions) => Promise<AgentTask>;
     get: (id: string, opts?: RequestOptions) => Promise<AgentTask>;
     cancel: (id: string, opts?: RequestOptions) => Promise<AgentTask>;
     /** Reuse requestId with identical inputs to recover the saved result without another lookup or charge. */
@@ -2215,7 +2418,7 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
   };
   /** Estimate task access, capacity and additional charges. Requires a secret key. Reserves no units or money and does not enforce the supplied budget. */
   preflight: (task: PreflightTask, opts?: RequestOptions) => Promise<Preflight>;
-  /** Look up an IP. `deep: true` adds enrichment included with a paid plan, without a separate check meter. */
+  /** Look up an IP with the enrichment included in the plan. */
   ip: ((ip: string, opts?: IpOptions) => Promise<Ip>) & {
     /** Look up the public IP making this request. On a server, this is the server's IP. */
     self: (opts?: IpSelfOptions) => Promise<Ip>;
@@ -2235,9 +2438,10 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
   /** @deprecated Use county. The result uses county on API 2.2. */
   district: (code: string, opts?: DistrictOptions) => Promise<County>;
   city: CityLookupCall & {
+    get: CityIdCall;
     id: CityIdCall;
     search: CitySearchCall;
-    /** Canonical list resource. Reuse next_cursor with exactly the same options. */
+    /** Follow the next path until it is null. */
     list: (opts?: CityListOptions) => Promise<CityList>;
     nearbyCoordinates: (lat: number, lon: number, opts?: CityNearbyCoordinatesOptions) => Promise<CityNearbyCoordinates>;
     nearest: CityNearestCall;
@@ -2259,8 +2463,9 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
     /** Find address suggestions using the context supplied. Prefer postal, or city and state, from the form. ip is an optional end-user locality hint for server-side calls. An empty result has reason more_input, missing_context or no_matches. Suggestions have reason null. Operational failures are errors. */
     search: (query: string, opts?: AddressSearchOptions) => Promise<AddressSearch>;
   };
-  company: ((number: string, opts?: CompanyOptions) => Promise<Company>) & {
+  company: NationalCompanyLookup & {
     /** Look up a stable directory ID. Requested deep belongs to this profile. */
+    get: (id: string, opts?: CompanyIdOptions) => Promise<CompanyProfile>;
     id: (id: string, opts?: CompanyIdOptions) => Promise<CompanyProfile>;
     /** Return candidates without selecting a match. Use one selector, country, exact industry, filters. */
     search: (opts: CompanySearchOptions) => Promise<CompanySearch>;
@@ -2271,7 +2476,7 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
    * Deep checks default to one attempt. An explicit retry count can repeat paid usage.
    */
   email: ((email: string, opts?: EmailOptions) => Promise<Email>) & {
-    verify: (email: string, opts?: RequestOptions) => Promise<Email>;
+    verify: (email: string, opts?: RequestOptions) => Promise<EmailVerification>;
   };
   /** Parse a phone number and its formats. Pass country for national numbers when needed. Deep adds numbering-plan geography. */
   phone: (number: string, opts?: PhoneOptions) => Promise<Phone>;
@@ -2279,13 +2484,13 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
   carrier: (number: string, opts?: CarrierOptions) => Promise<Carrier>;
   /** Request a metered caller-name lookup for a NANP number. No automatic retries by default. */
   caller: (number: string, opts?: CallerOptions) => Promise<Caller>;
-  /** Look up phone status at the last check. Live means assigned and connected means reachable at that check. Cached results may be returned. Null means unconfirmed. Deep adds network diagnostics within the same metered lookup. No automatic retries by default. */
+  /** Look up phone status at the last check. Read assigned and reachable for the last check. Cached results may be returned. Null means unconfirmed. This check includes network diagnostics within the same metered lookup. No automatic retries by default. */
   hlr: (number: string, opts?: HlrOptions) => Promise<Hlr>;
   /** Identify technologies in static homepage HTML and response headers. */
   stack: (domain: string, opts?: StackOptions) => Promise<Stack>;
-  /** Check registration: available is true, false or null when unknown. Paid Deep adds available registration details. */
+  /** Check registration. Registered is null when the registry is inconclusive. Paid Deep adds available registration details. */
   domain: (domain: string, opts?: DomainOptions) => Promise<Domain>;
-  asn: (asn: string, opts?: AsnOptions) => Promise<Asn>;
+  asn: (asn: string | number, opts?: AsnOptions) => Promise<Asn>;
   /** Look up a 2-11 digit card prefix. Keep leading zeros in the input string. */
   card: (bin: string, opts?: CardOptions) => Promise<Card>;
   /** Look up DNS records with TTLs. Type selects the question and may include its CNAME chain. Pooled on every plan. */
@@ -2302,10 +2507,16 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
   };
   language: (code: string, opts?: LanguageOptions) => Promise<Language>;
   name: (name: string, opts?: NameOptions) => Promise<Name>;
-  /** Current local time, UTC by default. With to or targets, offsetless at is source wall time. */
-  time: ((timezone?: string, opts?: TimeOptions) => Promise<Time>) & {
+  /** Current local time, UTC by default. With to, offsetless at is source wall time. */
+  time: {
+    (options?: TimeOptions): Promise<Time>;
+    (timezone?: string, options?: TimeOptions): Promise<Time>;
+  } & {
     /** Search serving timezone IDs. Omit query to list all. */
-    zones: (query?: string, opts?: TimeZonesOptions) => Promise<TimeZones>;
+    zones: {
+      (options?: TimeZonesOptions): Promise<TimeZones>;
+      (query?: string, options?: TimeZonesOptions): Promise<TimeZones>;
+    };
     at: (lat: number, lon: number, opts?: TimeAtOptions) => Promise<Time>;
   };
   timezone: ((id: string, opts?: TimezoneOptions) => Promise<Timezone>) & {
@@ -2323,9 +2534,9 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
     /** Sample a path at 2-512 evenly spaced great-circle distances, including both endpoints. Accepts 2-512 vertices as lat/lon tuples, a pipe list, or an enc: Google polyline. Long URLs use JSON POST automatically. */
     path: (path: Array<[number, number]> | string, samples: number, opts?: ElevationOptions) => Promise<ElevationLocations>;
   };
-  /** Resolve the country, state, county and timezone at coordinates. Deep adds terrain, compact nearest-city context and supported electoral detail on paid plans; existing accounts retain their current Deep access. The timezone ID stays in core. The nearest city is null when none is within 200 km. */
+  /** Resolve the country, state, county and timezone at coordinates. Eligible plans include terrain, compact nearest-city context and supported electoral detail on paid plans; existing accounts retain their current Deep access. The timezone ID stays in core. The nearest city is null when none is within 200 km. */
   point: (lat: number, lon: number, opts?: PointOptions) => Promise<Point>;
-  /** Get current conditions in metric and imperial units. Paid deep adds specialist current measurements, forecasts and related detail. With deep, date selects a past UTC day (YYYY-MM-DD) in history alongside current conditions. Date alone does not request history. */
+  /** Get current conditions in metric and imperial units. Eligible plans include specialist current measurements, forecasts and related detail. A date selects a past UTC day (YYYY-MM-DD) in history alongside current conditions. */
   weather: (lat: number, lon: number, opts?: WeatherOptions) => Promise<Weather>;
   emoji: ((emoji: string, opts?: EmojiOptions) => Promise<Emoji>) & {
     search: (query: string, opts?: EmojiSearchOptions) => Promise<EmojiSearch>;
@@ -2348,6 +2559,8 @@ export type CityScopeOptions = {
   country?: string;
   state?: string;
   type?: string;
+  level?: CityLevel;
+  /** @deprecated Use level. */
   grain?: CityGrain;
   hierarchy?: boolean;
 };
@@ -2366,6 +2579,7 @@ export type CityCollectionFilters = {
   bbox?: string;
 };
 export type CityPagingOptions = {
+  /** @deprecated City returns next automatically. */
   page?: boolean;
   cursor?: string;
 };
@@ -2403,10 +2617,13 @@ export interface CitySearchCall {
 }
 export interface CityNearbyCall {
   (name: string, opts?: CityNearbyOptions): Promise<CityNearby>;
+  (city: {
+    id: string;
+  }, opts?: Pick<CityNearbyOptions, 'radius' | 'unit' | 'limit' | 'type' | 'level' | 'sort' | keyof CityCollectionFilters | keyof CityPagingOptions | keyof LanguageOption | keyof RequestOptions>): Promise<CityNearby24>;
 }
 export type CurrencyOptions = LanguageOption & DeepOption & RequestOptions;
 export type CurrencyRateOptions = {
   date?: string;
   amount?: number;
 } & RequestOptions;
-export { ParseAPIError as BulkAPIError };
+export { ParseAPIError as BulkAPIError, type LookupConflict24 };

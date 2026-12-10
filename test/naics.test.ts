@@ -16,7 +16,7 @@ it('looks up ranged sectors and preserves hierarchy, nulls and unknown fields', 
 
 it('searches with encoded keywords and optional limits, preserving empty results', async () => {
  const urls: string[] = [];
- const body = { q: 'coffee & tea', country: 'US', year: 2022, results: [] };
+ const body = { q: 'coffee & tea', country: 'US', year: 2022, industries: [] };
  const parse = parseAPI('test_key', { fetch: async (input) => { urls.push(String(input)); return new Response(JSON.stringify(body)); } });
  await expect(parse.naics.search('coffee & tea', { limit: 5 })).resolves.toEqual(body);
  await parse.industry.search('plumbing');
@@ -35,14 +35,14 @@ it('preserves classification exclusions and search evidence without requiring ne
  const legacy: Industry = {"naics":"541511","name":"Custom Computer Programming Services","level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","year":2022,"country":"US"};
  const records = [{"naics":"541511","name":"Custom Computer Programming Services","description":null,"level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","children":[],"year":2022,"country":"US"},{"naics":"541511","name":"Custom Computer Programming Services","description":null,"level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","children":[],"year":2022,"country":"US","exclusions":null,"match":null},{"naics":"541511","name":"Custom Computer Programming Services","description":null,"level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","children":[],"year":2022,"country":"US","exclusions":[],"match":{"field":"future-field","text":"Future matching evidence","corrections":[],"future":true}},{"naics":"541511","name":"Custom Computer Programming Services","description":null,"level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","children":[],"year":2022,"country":"US","exclusions":[{"description":"Designing integrated computer systems","codes":[{"naics":"541512","name":"Computer Systems Design Services"}]},{"description":"Activities classified elsewhere","codes":[]}],"match":{"field":"term","text":"Computer software programming services","corrections":[{"from":"sofware","to":"software"}]},"future":true}];
 
- const parse = parseAPI('test_key', { fetch: async () => new Response(JSON.stringify({ q: 'sofware', year: 2022, country: 'US', results: records })) });
+ const parse = parseAPI('test_key', { fetch: async () => new Response(JSON.stringify({ q: 'sofware', year: 2022, country: 'US', industries: records })) });
  const search = await parse.industry.search('sofware');
- expect(search.results).toEqual(records);
- expect(search.results[0]?.match).toBeUndefined();
- expect(search.results[1]?.exclusions).toBeNull();
- expect(search.results[2]?.match?.field).toBe('future-field');
- expect(search.results[2]?.match?.corrections).toEqual([]);
- expect(search.results[3]?.exclusions?.[1]).toEqual({ description: 'Activities classified elsewhere', codes: [] });
- expect(search.results[3]?.match?.corrections[0]).toEqual({ from: 'sofware', to: 'software' });
+ expect(search.industries).toEqual(records);
+ expect(search.industries[0]?.match).toBeUndefined();
+ expect(search.industries[1]?.exclusions).toBeNull();
+ expect(search.industries[2]?.match?.field).toBe('future-field');
+ expect(search.industries[2]?.match?.corrections).toEqual([]);
+ expect(search.industries[3]?.exclusions?.[1]).toEqual({ description: 'Activities classified elsewhere', codes: [] });
+ expect(search.industries[3]?.match?.corrections[0]).toEqual({ from: 'sofware', to: 'software' });
  expect(legacy.naics).toBe('541511');
 });

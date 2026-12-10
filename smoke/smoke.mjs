@@ -92,12 +92,12 @@ await expectOk('phone', parse.phone('+14155552671'), (r) => (r.phone === '+14155
 await expectOk('carrier junk free', parse.carrier('555-0100'), (r) => (r.valid === false ? null : 'expected invalid'));
 await expectOk('caller junk free', parse.caller('555-0100'), (r) => (r.valid === false ? null : 'expected invalid'));
 await expectOk('hlr junk free', parse.hlr('555-0100'), (r) => (r.valid === false ? null : 'expected invalid'));
-await expectOk('domain', parse.domain('gmail.com'), (r) => (r.available === false ? null : 'gmail available?'));
+await expectOk('domain', parse.domain('gmail.com'), (r) => (r.registered === true ? null : 'gmail available?'));
 await expectOk('asn', parse.asn('AS13335'), (r) => r.asn === 13335 ? null : 'wrong ASN');
 await expectOk('dns', parse.dns('example.com', { type: 'A' }), (r) => r.records.some((record) => record.type === 'A' && typeof record.ttl === 'number') ? null : 'no A records');
 await expectOk('mx', parse.mx('gmail.com'), (r) => (r.mx.length > 0 ? null : 'no mx'));
 await expectOk('useragent', parse.useragent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'), (r) =>
-	r.browser === 'Chrome' ? null : `browser ${r.browser}`
+	r.client?.name === 'Chrome' ? null : `browser ${r.client?.name}`
 );
 await expectOk('language', parse.language('en'), (r) =>
 	r.language === 'en' && r.name === 'English' ? null : 'wrong language'
@@ -113,10 +113,10 @@ await expectOk('date', parse.date('03/04/2026', { format: 'mdy' }), (r) => r.dat
 await expectOk('date.today', parse.date.today(), (r) => r.valid === true ? null : 'invalid today');
 await expectOk('holiday', parse.holiday('US'), (r) => (r.holidays.length > 5 ? null : 'too few holidays'));
 await expectOk('holiday.date', parse.holiday.date('US', '2026-12-25'), (r) =>
-	r.holiday?.name === 'Christmas Day' ? null : 'not christmas'
+	r.holidays.some(h => h.name === 'Christmas Day') ? null : 'not christmas'
 );
 await expectOk('holiday null (not a holiday)', parse.holiday.date('US', '2026-08-12'), (r) =>
-	r.holiday === null ? null : 'expected null'
+	r.holidays.length === 0 ? null : 'expected null'
 );
 await expectOk('elevation', parse.elevation(35.2271, -80.8431), (r) =>
 	typeof r.elevation === 'number' ? null : 'no elevation'
@@ -128,9 +128,8 @@ await expectOk('emoji.search', parse.emoji.search('fire', { limit: 5 }), (r) =>
 	r.emojis.length > 0 ? null : 'no results'
 );
 
-// Deep triad: asked on a free-deep endpoint always yields an object.
-await expectOk('point deep triad', parse.point(36.0726, -79.792, { deep: true }), (r) =>
-	r.deep && typeof r.deep === 'object' ? null : 'deep missing'
+await expectOk('point country', parse.point(36.0726, -79.792), (r) =>
+	r.country === 'US' ? null : 'wrong country'
 );
 
 // Honest 404 and auth errors.

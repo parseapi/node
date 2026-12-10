@@ -200,7 +200,7 @@
     "q": "coffee shop",
     "country": "US",
     "year": 2022,
-    "results": [
+    "industries": [
       {
         "naics": "722515",
         "name": "Snack and Nonalcoholic Beverage Bars",

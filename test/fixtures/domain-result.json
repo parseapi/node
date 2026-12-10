@@ -1,30 +1,29 @@
 {
   "available": {
     "domain": "example.com",
-    "available": true
+    "registered": false
   },
   "registered": {
     "domain": "example.com",
-    "available": false
+    "registered": true
   },
   "unknown": {
     "domain": "example.com",
-    "available": null
+    "registered": null
   },
   "locked": {
     "domain": "example.com",
-    "available": false
+    "registered": true
   },
   "unregistered_partial": {
     "domain": "example.com",
-    "available": true,
     "registration": {
       "registered": false
-    }
+    },
+    "registered": false
   },
   "registered_unknown_detail": {
     "domain": "example.com",
-    "available": false,
     "registration": {
       "registered": true,
       "created": null,
@@ -33,11 +32,11 @@
       "registrar": null,
       "status": null,
       "dnssec": null
-    }
+    },
+    "registered": true
   },
   "registered_false_empty": {
     "domain": "example.com",
-    "available": false,
     "registration": {
       "registered": true,
       "created": null,
@@ -46,11 +45,11 @@
       "registrar": null,
       "status": [],
       "dnssec": false
-    }
+    },
+    "registered": true
   },
   "registered_true_status": {
     "domain": "example.com",
-    "available": false,
     "registration": {
       "registered": true,
       "created": "2020-01-02T03:04:05Z",
@@ -61,27 +60,28 @@
         "client transfer prohibited"
       ],
       "dnssec": true
-    }
+    },
+    "registered": true
   },
   "unknown_deep": {
     "domain": "example.com",
-    "available": null
+    "registered": null
   },
   "null_registration": {
     "domain": "example.com",
-    "available": false,
-    "registration": null
+    "registration": null,
+    "registered": true
   },
   "missing_registered": {
     "domain": "example.com",
-    "available": false,
-    "registration": {}
+    "registration": {},
+    "registered": true
   },
   "null_registered": {
     "domain": "example.com",
-    "available": false,
     "registration": {
       "registered": null
-    }
+    },
+    "registered": true
   }
 }

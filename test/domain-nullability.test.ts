@@ -2,22 +2,22 @@ import { expect, expectTypeOf, it } from 'vitest';
 import { parseAPI, type Domain, type DomainRegistration } from '../src/index.js';
 
 it('decodes unknown and both known availability states through ordinary domain', async () => {
-  for (const available of [null, false, true]) for (const dnssec of [undefined, null, false, true]) {
-    const registration = available === true ? {} : { dnssec };
-    const body = { domain: 'example.com', available, ...(available === null ? {} : { registration }) };
+  for (const registered of [null, false, true]) for (const dnssec of [undefined, null, false, true]) {
+    const registration = registered === false ? {} : { dnssec };
+    const body = { domain: 'example.com', registered, ...(registered === null ? {} : { registration }) };
     let calls = 0;
     const client = parseAPI('fixture', { retries: 0, fetch: async (input) => {
       calls++; expect(new URL(String(input)).pathname).toBe('/domain/example.com');
-      expect(new URL(String(input)).search).toBe('?deep=true');
+      expect(new URL(String(input)).search).toBe('');
       return Response.json(body);
     } });
     const result: Domain = await client.domain('example.com', { deep: true });
-    expect(result.available).toBe(available);
+    expect(result.registered).toBe(registered);
     expect(result).toEqual(JSON.parse(JSON.stringify(body)));
-    if (available === false) expect(result?.registration?.dnssec).toBe(dnssec);
+    if (registered === true) expect(result?.registration?.dnssec).toBe(dnssec);
     expect(calls).toBe(1);
   }
-  expectTypeOf<Domain['available']>().toEqualTypeOf<boolean | null>();
+  expectTypeOf<Domain['registered']>().toEqualTypeOf<boolean | null>();
   expectTypeOf<DomainRegistration['dnssec']>().toEqualTypeOf<boolean | null | undefined>();
   const partial: DomainRegistration = { };
   expect(partial.dnssec).toBeUndefined();

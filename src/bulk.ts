@@ -1,3 +1,4 @@
+import { API_VERSION } from './version.js';
 import { ParseAPIError as BulkAPIError } from './errors.js';
 export { BulkAPIError };
 
@@ -63,6 +64,9 @@ export interface BulkResult {
 }
 
 export interface BulkClient {
+	/** Create a job and return the signed URL for sending file bytes. */
+	prepareUpload(input: BulkUploadInput, options?: BulkRequestOptions): Promise<BulkUpload>;
+	/** Compatibility name for prepareUpload. */
 	upload(input: BulkUploadInput, options?: BulkRequestOptions): Promise<BulkUpload>;
 	preview(id: string, input?: BulkPreviewInput, options?: BulkRequestOptions): Promise<BulkPreview>;
 	start(id: string, input: BulkStartInput, options?: BulkRequestOptions): Promise<BulkStatus>;
@@ -141,7 +145,7 @@ export function createBulkClient(apiKey?: string, options: BulkClientOptions = {
 			const response = await doFetch(`${webUrl}${path}`, {
 				method: input === undefined ? 'GET' : 'POST',
 				redirect: 'manual', credentials: 'omit',
-				headers: { 'X-API-Key': key!, 'X-API-Version': '2.2.0', 'Accept': 'application/json', ...(input === undefined ? {} : { 'Content-Type': 'application/json' }) },
+				headers: { 'X-API-Key': key!, 'X-API-Version': API_VERSION, 'Accept': 'application/json', ...(input === undefined ? {} : { 'Content-Type': 'application/json' }) },
 				...(input === undefined ? {} : { body: JSON.stringify(input) }), signal: controller.signal,
 			});
 			signal?.throwIfAborted();
@@ -167,15 +171,17 @@ export function createBulkClient(apiKey?: string, options: BulkClientOptions = {
 		if (!object(data.job) || data.job.id !== id || typeof data.job.status !== 'string') throw invalidResponse();
 		return data;
 	}
+	async function prepareUpload(input: BulkUploadInput, controls?: BulkRequestOptions): Promise<BulkUpload> {
+		if (!object(input) || typeof input.filename !== 'string' || !input.filename.trim() || input.filename.length > 200 || !Number.isSafeInteger(input.file_size) || input.file_size <= 0) throw new TypeError('Provide a filename and positive file_size in bytes.');
+		if (input.country !== undefined && (typeof input.country !== 'string' || !/^[A-Za-z]{2}$/.test(input.country))) throw new TypeError('Bulk country must be an ISO2 code.');
+		if (input.lang !== undefined && (typeof input.lang !== 'string' || input.lang.length < 2 || input.lang.length > 64)) throw new TypeError('Provide a valid Bulk display language.');
+		const data = await request<BulkUpload>('/api/agent/bulk', { filename: input.filename, file_size: input.file_size, ...(input.country === undefined ? {} : { country: input.country }), ...(input.lang === undefined ? {} : { lang: input.lang }) }, controls);
+		if (typeof data.id !== 'string' || !jobId.test(data.id) || typeof data.upload_url !== 'string' || data.upload_method !== 'PUT' || typeof data.upload_expires_at !== 'string' || !object(data.upload_headers) || Object.values(data.upload_headers).some(value => typeof value !== 'string')) throw invalidResponse();
+		return data;
+	}
 	return {
-		upload: async (input, controls) => {
-			if (!object(input) || typeof input.filename !== 'string' || !input.filename.trim() || input.filename.length > 200 || !Number.isSafeInteger(input.file_size) || input.file_size <= 0) throw new TypeError('Provide a filename and positive file_size in bytes.');
-			if (input.country !== undefined && (typeof input.country !== 'string' || !/^[A-Za-z]{2}$/.test(input.country))) throw new TypeError('Bulk country must be an ISO2 code.');
-			if (input.lang !== undefined && (typeof input.lang !== 'string' || input.lang.length < 2 || input.lang.length > 64)) throw new TypeError('Provide a valid Bulk display language.');
-			const data = await request<BulkUpload>('/api/agent/bulk', { filename: input.filename, file_size: input.file_size, ...(input.country === undefined ? {} : { country: input.country }), ...(input.lang === undefined ? {} : { lang: input.lang }) }, controls);
-			if (typeof data.id !== 'string' || !jobId.test(data.id) || typeof data.upload_url !== 'string' || data.upload_method !== 'PUT' || typeof data.upload_expires_at !== 'string' || !object(data.upload_headers) || Object.values(data.upload_headers).some(value => typeof value !== 'string')) throw invalidResponse();
-			return data;
-		},
+		prepareUpload,
+		upload: prepareUpload,
 		preview: async (id, input = {}, controls) => {
 			if (!object(input) || (input.checks !== undefined && (!Array.isArray(input.checks) || input.checks.length < 1 || input.checks.length > BULK_CHECKS.length || input.checks.some(check => !(BULK_CHECKS as readonly string[]).includes(check)) || new Set(input.checks).size !== input.checks.length))) throw new TypeError('Provide distinct public Bulk checks.');
 			const data = await workflow<BulkPreview>(`${path(id)}/preview`, id, input.checks === undefined ? {} : { checks: input.checks }, controls);

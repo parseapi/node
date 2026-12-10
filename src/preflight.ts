@@ -1,9 +1,11 @@
+/** @deprecated Retained for source compatibility. VAT lookups have been retired. */
+type RetiredVatOperation = 'vat';
+
 /** A proposed task contains operation counts, never lookup inputs. */
 export interface PreflightOperation {
-	operation: 'email' | 'domain' | 'dns' | 'mx' | 'country' | 'vat' | 'carrier' | 'caller' | 'hlr' | 'ip' | 'phone' | 'postal';
+	operation: 'email' | 'email_verify' | 'domain' | 'dns' | 'mx' | 'country' | 'carrier' | 'caller' | 'hlr' | 'ip' | 'phone' | 'postal' | RetiredVatOperation;
 	/** Positive integer, at most 100000. */
 	count: number;
-	deep?: boolean;
 }
 
 export interface PreflightTask {
@@ -16,7 +18,6 @@ export interface PreflightTask {
 export interface PreflightOperationEstimate {
 	operation: string;
 	count: number;
-	deep: boolean;
 	permitted: boolean;
 	reason: string | null;
 	/** Attempts per lookup under the default SDK retry policy. */
@@ -76,13 +77,14 @@ export interface PreflightSpendCapacity {
 }
 
 /** A credential-specific estimate. Counters are advisory and can change during execution. */
+export type Preflight24 = Preflight;
+
 export interface Preflight {
 	schema_version: string;
 	api_version: string;
 	/** ISO 8601 evaluation time. */
 	evaluated_at: string;
 	estimate_only: true;
-	supported: boolean;
 	/** Permission for the requested features, separate from available capacity. */
 	permitted: boolean;
 	operations: PreflightOperationEstimate[];

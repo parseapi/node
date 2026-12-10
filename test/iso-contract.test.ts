@@ -25,7 +25,7 @@ it('preserves both server contracts, zero, null and equal-role strings through e
   expect(result).toEqual(sample.body);
   expect(calls).toHaveLength(1);
   expect(calls[0]?.pathname).toBe(`/${sample.operation}/${sample.code}`);
-  expect(calls[0]?.searchParams.get('deep')).toBe(sample.deep ? 'true' : null);
+  expect(calls[0]?.searchParams.get('deep')).toBeNull();
  }
 });
 

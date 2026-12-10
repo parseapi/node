@@ -45,8 +45,10 @@ it('filters and pages downloaded inventory, preserving false and explicit zero',
   expect(catalog.browse({ category: 'animals-nature', includeSkinTones: false, maxVersion: '17.0', limit: 2, offset: 0 })).toMatchObject({ total: 3, next_offset: 2, emojis: [{ emoji: '🐈' }, { emoji: '🐱' }] });
   expect(catalog.browse({ version: '18.0' }).emojis.map(row => row.emoji)).toEqual(['🫍']);
   expect(catalog.browse({ subcategory: 'emotion' }).emojis.map(row => row.emoji)).toEqual(['❤️']);
-  expect(catalog.search('cat')).not.toHaveProperty('total');
-  expect(catalog.search('cat', { offset: 0 }).total).toBe(2);
+  expect(catalog.search('cat', { limit: 1 })).toEqual(catalog.search('cat', { limit: 1, offset: 0 }));
+  expect(catalog.search('cat', { limit: 1 })).toMatchObject({ total: 2, next_offset: 1 });
+  expect(catalog.search('cat', { limit: 1, offset: 1 })).toMatchObject({ total: 2, next_offset: null });
+  expect(catalog.search('no matching glyph')).toEqual({ q: 'no matching glyph', emojis: [], total: 0, next_offset: null });
   expect(catalog.categories().categories[0]?.subcategories).toEqual(['animal-mammal', 'emotion']);
   expect(() => catalog.browse({ category: 'not-a-category' })).toThrow('Unknown');
   expect(() => catalog.browse({ offset: -1 })).toThrow('Offset');
@@ -142,7 +144,7 @@ it('snapshots downloaded data and isolates returned objects from later mutation'
 it('downloads JSON snapshots with existing transport controls', async () => {
   const fetch = vi.fn(async (input, init?: RequestInit) => {
     const url = new URL(String(input));
-    expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.2.0');
+    expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.4.0');
     if (url.pathname === '/emoji/metadata') return Response.json(fixture().metadata);
     expect(url.pathname).toBe('/emoji/catalog');
     return Response.json(fixture());

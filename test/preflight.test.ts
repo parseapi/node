@@ -11,7 +11,7 @@ describe('preflight', () => {
 		const result = { estimate_only: true, permitted: true, cost: { maximum_usd: null, projected_maximum_usd: '0.00' }, future: false };
 		const fetch = vi.fn(async () => response(result));
 		const client = parseAPI('test-secret', { baseUrl: 'https://fixture.invalid/', fetch });
-		const task: PreflightTask = { operations: [{ operation: 'email', count: 100, deep: true }, { operation: 'country', count: 1 }], budget_usd: '2.50' };
+		const task: PreflightTask = { operations: [{ operation: 'email_verify', count: 100 }, { operation: 'country', count: 1 }], budget_usd: '2.50' };
 		expect(await client.preflight(task)).toEqual(result);
 		const [url, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
 		expect(url.href).toBe('https://fixture.invalid/agent/preflight');
@@ -19,7 +19,7 @@ describe('preflight', () => {
 		expect(JSON.parse(init.body as string)).toEqual(task);
 		expect(init.redirect).toBe('manual');
 		expect(new Headers(init.headers).get('X-API-Key')).toBe('test-secret');
-		expect(new Headers(init.headers).get('X-API-Version')).toBe('2.2.0');
+		expect(new Headers(init.headers).get('X-API-Version')).toBe('2.4.0');
 		expect(new Headers(init.headers).get('Content-Type')).toBe('application/json');
 		expect(init.signal).toBeInstanceOf(AbortSignal);
 		await client.country('US');
@@ -30,7 +30,7 @@ describe('preflight', () => {
 	});
 
 	it('retries read-only preflight with the original serialized task and pinned headers', async () => {
-		const task: PreflightTask = { operations: [{ operation: 'email', count: 10, deep: true }], budget_usd: '1.00' };
+		const task: PreflightTask = { operations: [{ operation: 'email_verify', count: 10 }], budget_usd: '1.00' };
 		const calls: RequestInit[] = [];
 		const client = parseAPI('test-secret', { fetch: async (_url, init) => {
 			calls.push(init!);
@@ -41,7 +41,7 @@ describe('preflight', () => {
 		expect(calls).toHaveLength(3);
 		for (const init of calls) {
 			expect(JSON.parse(init.body as string).operations[0].count).toBe(10);
-			expect(new Headers(init.headers).get('X-API-Version')).toBe('2.2.0');
+			expect(new Headers(init.headers).get('X-API-Version')).toBe('2.4.0');
 			expect(new Headers(init.headers).get('X-API-Key')).toBe('test-secret');
 		}
 	});
@@ -55,6 +55,15 @@ describe('preflight', () => {
 		expect(fetch).toHaveBeenCalledTimes(1);
 		const denied = parseAPI('test-secret', { fetch: async () => response({ code: 'permission_denied', message: 'Secret key required' }, 403) });
 		await expect(denied.preflight({ operations: [{ operation: 'country', count: 1 }] })).rejects.toBeInstanceOf(ParseAPIError);
+	});
+
+	it('forwards a retired VAT request from older SDK code and preserves the API rejection', async () => {
+		const task: PreflightTask = { operations: [{ operation: 'vat', count: 1 }] };
+		const fetch = vi.fn(async (_url: URL | RequestInfo, _init?: RequestInit) => response({ code: 'invalid_request' }, 400));
+		const client = parseAPI('test-secret', { fetch });
+		await expect(client.preflight(task)).rejects.toMatchObject({ status: 400, code: 'invalid_request' });
+		expect(fetch).toHaveBeenCalledOnce();
+		expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string)).toEqual(task);
 	});
 
 	it('cancels an in-flight POST without retrying', async () => {

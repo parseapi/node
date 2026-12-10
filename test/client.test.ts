@@ -44,31 +44,31 @@ describe('url mapping', () => {
 		await parse.date('03/04/2026', { lang: 'de', format: 'mdy', deep: true });
 		await parse.emoji.search('cœur', { lang: 'fr', limit: 4 });
 		expect(new URL(calls[0]!.url).searchParams.get('lang')).toBe('fr-CA');
-		expect(new URL(calls[0]!.url).searchParams.get('deep')).toBe('true');
+		expect(new URL(calls[0]!.url).searchParams.get('deep')).toBeNull();
 		expect(new URL(calls[1]!.url).search).toBe('');
 		expect(new URL(calls[2]!.url).searchParams.get('format')).toBe('mdy');
 		expect(new URL(calls[3]!.url).searchParams.get('q')).toBe('cœur');
 		expect(calls).toHaveLength(4);
 	});
 	const table: [string, (parse: ReturnType<typeof parseAPI>) => Promise<unknown>, string][] = [
-		['time compatible', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'compatible' }), 'https://api.parseapi.com/time/America%2FNew_York?at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=compatible'],
-		['time coordinates compatible', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'compatible' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=compatible'],
-		['time earlier', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'earlier' }), 'https://api.parseapi.com/time/America%2FNew_York?at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=earlier'],
-		['time coordinates earlier', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'earlier' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=earlier'],
-		['time later', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'later' }), 'https://api.parseapi.com/time/America%2FNew_York?at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=later'],
-		['time coordinates later', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'later' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=later'],
-		['time reject', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'reject' }), 'https://api.parseapi.com/time/America%2FNew_York?at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=reject'],
-		['time coordinates reject', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'reject' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=reject'],
+		['time compatible', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'compatible' }), 'https://api.parseapi.com/time/America%2FNew_York?datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=compatible'],
+		['time coordinates compatible', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'compatible' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=compatible'],
+		['time earlier', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'earlier' }), 'https://api.parseapi.com/time/America%2FNew_York?datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=earlier'],
+		['time coordinates earlier', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'earlier' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=earlier'],
+		['time later', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'later' }), 'https://api.parseapi.com/time/America%2FNew_York?datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=later'],
+		['time coordinates later', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'later' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=later'],
+		['time reject', (p) => p.time('America/New_York', { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'reject' }), 'https://api.parseapi.com/time/America%2FNew_York?datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=reject'],
+		['time coordinates reject', (p) => p.time.at(40.71, -74.01, { at: '2026-11-01T01:30:00', to: 'UTC', disambiguation: 'reject' }), 'https://api.parseapi.com/time?lat=40.71&lon=-74.01&datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=reject'],
 		['time zones all', (p) => p.time.zones(), 'https://api.parseapi.com/time/zones'],
 		['time zones search', (p) => p.time.zones('Europe'), 'https://api.parseapi.com/time/zones?q=Europe'],
-		['time targets', (p) => p.time('UTC', { targets: ['UTC', 'Asia/Tokyo', 'UTC'] }), 'https://api.parseapi.com/time/UTC?targets=UTC%2CAsia%2FTokyo%2CUTC'],
-		['time coordinate targets', (p) => p.time.at(0, 0, { targets: ['UTC', 'Asia/Tokyo', 'UTC'] }), 'https://api.parseapi.com/time?lat=0&lon=0&targets=UTC%2CAsia%2FTokyo%2CUTC'],
+		['time targets', (p) => p.time('UTC', { targets: ['UTC', 'Asia/Tokyo', 'UTC'] }), 'https://api.parseapi.com/time/UTC?to=UTC%2CAsia%2FTokyo%2CUTC'],
+		['time coordinate targets', (p) => p.time.at(0, 0, { targets: ['UTC', 'Asia/Tokyo', 'UTC'] }), 'https://api.parseapi.com/time?lat=0&lon=0&to=UTC%2CAsia%2FTokyo%2CUTC'],
 		['time default UTC', (p) => p.time(), 'https://api.parseapi.com/time'],
-		['time conversion', (p) => p.time('America/New_York', { at: '2026-09-05T15:00:00', to: 'Asia/Tokyo' }), 'https://api.parseapi.com/time/America%2FNew_York?at=2026-09-05T15%3A00%3A00&to=Asia%2FTokyo'],
-		['time coordinates conversion', (p) => p.time.at(0, 0, { at: '1970-01-01T00:00:00Z', to: 'UTC' }), 'https://api.parseapi.com/time?lat=0&lon=0&at=1970-01-01T00%3A00%3A00Z&to=UTC'],
+		['time conversion', (p) => p.time('America/New_York', { at: '2026-09-05T15:00:00', to: 'Asia/Tokyo' }), 'https://api.parseapi.com/time/America%2FNew_York?datetime=2026-09-05T15%3A00%3A00&to=Asia%2FTokyo'],
+		['time coordinates conversion', (p) => p.time.at(0, 0, { at: '1970-01-01T00:00:00Z', to: 'UTC' }), 'https://api.parseapi.com/time?lat=0&lon=0&datetime=1970-01-01T00%3A00%3A00Z&to=UTC'],
 		['ip', (p) => p.ip('8.8.8.8'), 'https://api.parseapi.com/ip/8.8.8.8'],
 		['ip.self', (p) => p.ip.self(), 'https://api.parseapi.com/ip'],
-		['ip deep', (p) => p.ip('8.8.8.8', { deep: true }), 'https://api.parseapi.com/ip/8.8.8.8?deep=true'],
+		['ip deep', (p) => p.ip('8.8.8.8', { deep: true }), 'https://api.parseapi.com/ip/8.8.8.8'],
 		['continent', (p) => p.continent('NA'), 'https://api.parseapi.com/continent/NA'],
 		['continent.countries', (p) => p.continent.countries('NA'), 'https://api.parseapi.com/continent/NA/countries'],
 		['country', (p) => p.country('US'), 'https://api.parseapi.com/country/US'],
@@ -119,7 +119,7 @@ describe('url mapping', () => {
 		[
 			'phone encodes plus',
 			(p) => p.phone('+14155552671', { deep: true }),
-			'https://api.parseapi.com/phone/%2B14155552671?deep=true',
+			'https://api.parseapi.com/phone/%2B14155552671',
 		],
 		[
 			'carrier encodes plus',
@@ -136,7 +136,7 @@ describe('url mapping', () => {
 		['asn', (p) => p.asn('AS13335'), 'https://api.parseapi.com/asn/AS13335'],
 		['asn decimal', (p) => p.asn('13335'), 'https://api.parseapi.com/asn/13335'],
 		['mx', (p) => p.mx('example.com'), 'https://api.parseapi.com/mx/example.com'],
-		['useragent', (p) => p.useragent('TestUA/1.0'), 'https://api.parseapi.com/useragent'],
+		['useragent', (p) => p.useragent('TestUA/1.0'), 'https://api.parseapi.com/useragent?ua=TestUA%2F1.0'],
 		['language', (p) => p.language('en'), 'https://api.parseapi.com/language/en'],
 		['name encodes spaces', (p) => p.name('Smith, John'), 'https://api.parseapi.com/name/Smith%2C%20John'],
 		[
@@ -152,7 +152,7 @@ describe('url mapping', () => {
 		[
 			'timezone convert',
 			(p) => p.timezone('America/New_York', { to: 'Asia/Tokyo', at: '2026-08-29T15:00' }),
-			'https://api.parseapi.com/timezone/America%2FNew_York?at=2026-08-29T15%3A00&to=Asia%2FTokyo',
+			'https://api.parseapi.com/timezone/America%2FNew_York?datetime=2026-08-29T15%3A00&to=Asia%2FTokyo',
 		],
 		[
 			'date encodes slashes',
@@ -168,11 +168,11 @@ describe('url mapping', () => {
 		['holiday', (p) => p.holiday('US', { year: 1955 }), 'https://api.parseapi.com/holiday/US?year=1955'],
 		['holiday.date', (p) => p.holiday.date('US', '2026-12-25'), 'https://api.parseapi.com/holiday/US/2026-12-25'],
 		['elevation', (p) => p.elevation(35.2, -80.8), 'https://api.parseapi.com/elevation?lat=35.2&lon=-80.8'],
-		['point', (p) => p.point(36.0726, -79.792, { deep: true }), 'https://api.parseapi.com/point?lat=36.0726&lon=-79.792&deep=true'],
+		['point', (p) => p.point(36.0726, -79.792, { deep: true }), 'https://api.parseapi.com/point?lat=36.0726&lon=-79.792'],
 		[
 			'weather',
 			(p) => p.weather(40.7128, -74.006, { deep: true }),
-			'https://api.parseapi.com/weather?lat=40.7128&lon=-74.006&deep=true',
+			'https://api.parseapi.com/weather?lat=40.7128&lon=-74.006',
 		],
 		['emoji', (p) => p.emoji('rocket'), 'https://api.parseapi.com/emoji/rocket'],
 		['emoji.search', (p) => p.emoji.search('fire', { limit: 20 }), 'https://api.parseapi.com/emoji?q=fire&limit=20'],
@@ -193,11 +193,28 @@ describe('headers', () => {
 		expect(calls[0]?.headers['User-Agent']).toMatch(/^parseapi-node\/\d+\.\d+\.\d+$/);
 	});
 
-	it('useragent method replaces the UA header with its argument', async () => {
+	it('useragent keeps the SDK header and sends the supplied string as input', async () => {
 		const { parse, calls } = stubClient(() => jsonResponse({}));
 		await parse.useragent('Mozilla/5.0 (Test)');
-		expect(calls[0]?.headers['User-Agent']).toBe('Mozilla/5.0 (Test)');
+		expect(calls[0]?.headers['User-Agent']).toMatch(/^parseapi-node\//);
+		expect(new URL(calls[0]!.url).searchParams.get('ua')).toBe('Mozilla/5.0 (Test)');
 	});
+});
+
+it('sends a full 8192-byte Unicode UserAgent once in a JSON body', async () => {
+	const ua = 'GPTBot/1.0 (' + '東'.repeat(2726) + 'x)';
+	expect(new TextEncoder().encode(ua)).toHaveLength(8192);
+	const requests: Request[] = [];
+	const parse = parseAPI('test', { fetch: async (input, init) => {
+		const request = new Request(input, init);
+		requests.push(request);
+		return Response.json({ useragent: ua });
+	} });
+	expect((await parse.useragent(ua)).useragent).toBe(ua);
+	expect(requests).toHaveLength(1);
+	expect(requests[0]!.method).toBe('POST');
+	expect(new URL(requests[0]!.url).search).toBe('');
+	expect(await requests[0]!.json()).toEqual({ ua });
 });
 
 describe('construction', () => {
@@ -382,4 +399,19 @@ it('time preserves Unix epoch zero and unresolved coordinate nulls', async () =>
 	expect(await parse.time('UTC', { at: '1970-01-01T00:00:00Z', to: 'Asia/Tokyo' })).toEqual(data);
 	expect(await parse.time.at(0, 0, { to: 'UTC' })).toEqual({ timezone: null, at: null, unix: null, to: null });
 	expect(await parse.time('America/New_York', { at: '1880-01-01T04:56:02Z' })).toMatchObject({ offset_seconds: -17762, offset_minutes: -296, at: '1880-01-01T00:00:00-04:56:02' });
+});
+
+it('uses the selected City ID for nearby and preserves the pin for existing calls', async () => {
+	const { parse, calls } = stubClient(() => jsonResponse({}));
+	await parse.city.nearby({ id: 'city_ybw9xzwp7qrq' }, { radius: 6, limit: 1 });
+	await parse.city.nearby('Portland');
+	await parse.time({ iata: 'JFK' });
+	await parse.time.zones({ country: 'US' });
+	await parse.emoji.convert('👍', { direction: 'to_shortcodes' });
+	expect(calls.map(({ url }) => new URL(url).pathname)).toEqual(['/city/id/city_ybw9xzwp7qrq/nearby', '/city/Portland/nearby', '/time', '/time/zones', '/emoji/convert']);
+	expect(calls.map(({ headers }) => headers['X-API-Version'])).toEqual(['2.4.0', ...Array(4).fill('2.4.0')]);
+	expect(new URL(calls[0]!.url).search).toBe('?radius=6&limit=1');
+	expect(new URL(calls[2]!.url).search).toBe('?iata=JFK');
+	expect(new URL(calls[3]!.url).search).toBe('?country=US');
+	expect(new URL(calls[4]!.url).searchParams.get('shortcode_source')).toBe('cldr');
 });

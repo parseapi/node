@@ -16,7 +16,7 @@ it('returns core identity and requests typed optional Deep while preserving fals
 	const fetch = vi.fn(async (_input: RequestInfo | URL) => new Response(JSON.stringify(body)));
 	const parse = parseAPI('test_key', { fetch });
 	await expect(parse.card('00 1234-56', { deep:true })).resolves.toEqual(body);
-	expect(String(fetch.mock.calls[0]![0])).toBe('https://api.parseapi.com/card/00%201234-56?deep=true');
+	expect(String(fetch.mock.calls[0]![0])).toBe('https://api.parseapi.com/card/00%201234-56');
 	expectTypeOf<CardDeep['prefix']>().toEqualTypeOf<string | null>();
 	expectTypeOf<CardDeep['prepaid']>().toEqualTypeOf<boolean | null>();
 	expectTypeOf<CardOptions['deep']>().toEqualTypeOf<boolean | undefined>();

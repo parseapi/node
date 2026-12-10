@@ -25,7 +25,8 @@ describe('Bulk metadata client', () => {
 			return json(calls.length === 1 ? { id, rail: 'plan', upload_url: 'https://files.example.test/private?signature=opaque', upload_headers: { 'content-type': 'text/csv' }, upload_method: 'PUT', upload_expires_at: '2026-10-23T20:00:00Z' } : String(url).endsWith('/result') ? { id, download_url: 'https://parseapi.com/api/agent/bulk/download?cap=opaque', expires_at: '2026-10-23T20:00:00Z' } : job);
 		}) as typeof fetch;
 		const bulk = createBulkClient('private_fixture_key', { fetch: fetchStub, webUrl: 'http://127.0.0.1:3456' });
-		const upload = await bulk.upload({ filename: 'customers.csv', file_size: 101, country: 'US', lang: 'fr' });
+		expect(bulk.prepareUpload).toBe(bulk.upload);
+		const upload = await bulk.prepareUpload({ filename: 'customers.csv', file_size: 101, country: 'US', lang: 'fr' });
 		expect(upload.id).toBe(id);
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.url).toBe('http://127.0.0.1:3456/api/agent/bulk');

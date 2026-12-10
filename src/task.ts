@@ -8,7 +8,6 @@ export interface AgentTaskInput {
 export interface AgentTaskLookupInput {
 	operation: PreflightOperation['operation'];
 	value: string;
-	deep?: boolean;
 	country?: string;
 }
 export interface AgentTask {
@@ -19,12 +18,12 @@ export interface AgentTask {
 	expires_at: string;
 	result_expires_at: string;
 	budget: { currency: string; enforced: true; maximum_usd: string; spent_usd: string; reserved_usd: string; remaining_usd: string };
-	operations: { operation: string; deep: boolean; count: number; allocated: number; completed: number; remaining: number }[];
+	operations: { operation: string; count: number; allocated: number; completed: number; remaining: number }[];
 }
 /** Inspect status_code and result. Saved errors also replay without new usage. */
 export interface AgentTaskResult<T = unknown> {
 	status_code: number;
 	result: T;
-	receipt: { task_id: string; request_id: string; operation: string; deep: boolean;
+	receipt: { task_id: string; request_id: string; operation: string;
 		metered_unit: boolean; additional_cost_usd: string; checked_at: string; api_version: string; retry_after?: string };
 }

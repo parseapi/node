@@ -21,13 +21,13 @@ describe('SDK API contract', () => {
 		expect(calls.map(({ url }) => new URL(url).pathname)).toEqual(['/country/US', '/country/US', '/ip', '/useragent']);
 		for (const { url, init } of calls) {
 			const headers = new Headers(init.headers);
-			expect(headers.get('X-API-Version')).toBe('2.2.0');
+			expect(headers.get('X-API-Version')).toBe('2.4.0');
 			expect(headers.has('Parse-Version')).toBe(false);
 			expect(headers.get('X-API-Key')).toBe('same-production-key');
-			expect(new URL(url).search).toBe('');
+			expect(new URL(url).search).toBe(new URL(url).pathname === '/useragent' ? '?ua=Custom+browser' : '');
 			expect(init.redirect).toBe('manual');
-			if (new URL(url).pathname !== '/useragent') expect(headers.get('User-Agent')).toBe(`parseapi-node/${artifactVersion}`);
+			expect(headers.get('User-Agent')).toBe(`parseapi-node/${artifactVersion}`);
 		}
-		expect(new Headers(calls[3]!.init.headers).get('User-Agent')).toBe('Custom browser');
+		expect(new URL(calls[3]!.url).searchParams.get('ua')).toBe('Custom browser');
 	});
 });

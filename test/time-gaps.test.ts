@@ -7,7 +7,7 @@ it('serializes rich catalog filters including false and preserves exact result r
  const parse = parseAPI('fixture', { fetch });
  const result = await parse.time.zones(undefined, { country: 'US', area: 'America', offset: '+00:00', abbreviation: 'UTC', dst: false, observes_dst: false, at: '1970-01-01T00:00:00Z', details: true, sort: 'offset' });
  expect(result).toEqual(rich);
- expect(Object.fromEntries(new URL(String(fetch.mock.calls[0]?.[0])).searchParams)).toEqual({"country": "US", "area": "America", "offset": "+00:00", "abbreviation": "UTC", "dst": "false", "observes_dst": "false", "at": "1970-01-01T00:00:00Z", "details": "true", "sort": "offset"});
+ expect(Object.fromEntries(new URL(String(fetch.mock.calls[0]?.[0])).searchParams)).toEqual({"country": "US", "area": "America", "offset": "+00:00", "abbreviation": "UTC", "dst": "false", "observes_dst": "false", "datetime": "1970-01-01T00:00:00Z", "sort": "offset"});
 });
 it('passes explicit locations once and preserves ambiguous, null and negative-seasonal evidence', async () => {
  const fetch = vi.fn(async (_url: string | URL | Request) => new Response(JSON.stringify(located)));

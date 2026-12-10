@@ -14,10 +14,10 @@ describe('restored published Currency client contract', () => {
     await parse.currency('USD', { deep: true, lang: 'fr' });
     expect(await rate('USD', 'EUR')).toMatchObject({ base: 'USD', quote: 'EUR' });
     expect(await parse.currency.rate('USD', 'EUR', { date: '2026-10-21', amount: 0 })).toMatchObject({ amount: 0, converted: 0 });
-    expect(calls[1]!.url.searchParams.get('deep')).toBe('true');
+    expect(calls[1]!.url.searchParams.get('deep')).toBeNull();
     expect(calls[1]!.url.searchParams.get('lang')).toBe('fr');
     expect(calls[3]!.url.searchParams.get('amount')).toBe('0');
-    for (const call of calls) { expect(call.headers.get('X-API-Key')).toBe('fixture'); expect(call.headers.get('X-API-Version')).toBe('2.2.0'); }
+    for (const call of calls) { expect(call.headers.get('X-API-Key')).toBe('fixture'); expect(call.headers.get('X-API-Version')).toBe('2.4.0'); }
     expect('mac' in parse).toBe(false); expect('measure' in parse).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ import { parseAPI, type Country, type Email, type Hlr, type Ip, type Useragent, 
 it('requests 2.1 and returns optional detail at its actual root home', async () => {
  const body = { country: 'US', population: 0, tax: { name: null, rate: 0 }, future: { enabled: false } };
  const fetch = vi.fn(async (_url: RequestInfo | URL, options?: RequestInit) => {
-  expect(new Headers(options?.headers).get('X-API-Version')).toBe('2.2.0');
+  expect(new Headers(options?.headers).get('X-API-Version')).toBe('2.4.0');
   return Response.json(body);
  });
  const result = await parseAPI('fixture', { fetch }).country('US', { deep: true });
@@ -13,8 +13,8 @@ it('requests 2.1 and returns optional detail at its actual root home', async () 
  expectTypeOf<Country['population']>().toEqualTypeOf<number | null | undefined>();
  expectTypeOf<Ip['proxy']>().toEqualTypeOf<boolean | null | undefined>();
  expectTypeOf<Weather['current']['dewpoint']>().toEqualTypeOf<number | null | undefined>();
- expectTypeOf<Hlr['roaming']>().toEqualTypeOf<boolean | null | undefined>();
- expectTypeOf<Useragent['device']['type']>().toEqualTypeOf<string | null>();
+ expectTypeOf<Hlr['roaming']>().toEqualTypeOf<boolean | null>();
+ expectTypeOf<NonNullable<Useragent['device']>['type']>().toEqualTypeOf<string | null>();
 });
 
 it('keeps basic Email and explicit verification as distinct wire operations', async () => {

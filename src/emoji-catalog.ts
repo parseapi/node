@@ -1,4 +1,12 @@
-import type { Emoji, EmojiBrowse, EmojiCategories, EmojiCatalogData, EmojiCatalogScope, EmojiMetadata, EmojiParse, EmojiSearch, EmojiConversion } from './types.js';
+import type { Emoji, EmojiCategories, EmojiCatalogData, EmojiCatalogScope, EmojiMetadata, EmojiParse, EmojiConversion } from './types.js';
+
+export interface EmojiCatalogSearchPage {
+  q: string;
+  emojis: Emoji[];
+  total: number;
+  next_offset: number | null;
+}
+export type EmojiCatalogBrowsePage = Omit<EmojiCatalogSearchPage, 'q'>;
 
 export interface EmojiCatalogLookupOptions { deep?: boolean; shortcodeSource?: string; }
 export interface EmojiCatalogSearchOptions {
@@ -70,7 +78,7 @@ export class EmojiCatalog {
         throw new EmojiCatalogError('invalid_catalog', 'This catalog has no offline detail for the selected account.');
       }
       this.byGlyph.set(row.emoji, row);
-      add(this.names, normalizeName(row.name), row.emoji);
+      if (row.name) add(this.names, normalizeName(row.name), row.emoji);
       for (const alias of row.shortcodes) add(this.aliases, normalizeName(alias), row.emoji);
       this.categoryKeys.add(filterKey(row.category ?? ''));
       this.subcategoryKeys.add(filterKey(row.subcategory ?? ''));
@@ -155,12 +163,12 @@ export class EmojiCatalog {
     return this.project(row, options.deep === true);
   }
 
-  search(query: string, options: EmojiCatalogSearchOptions = {}): EmojiSearch {
+  search(query: string, options: EmojiCatalogSearchOptions = {}): EmojiCatalogSearchPage {
     if (typeof query !== 'string' || !query.trim() || query.trim().length > 256) invalid('Search query must contain 1–256 characters.');
     return this.page(query.trim(), options);
   }
 
-  browse(options: EmojiCatalogSearchOptions = {}): EmojiBrowse { const {q,...result}=this.page('', options);return result as EmojiBrowse; }
+  browse(options: EmojiCatalogSearchOptions = {}): EmojiCatalogBrowsePage { const {q,...result}=this.page('', options);return result; }
 
   /** Unknown and ambiguous inputs remain literal; positions refer to untouched input. */
   convert(text: string, options: EmojiCatalogConvertOptions): EmojiConversion {
@@ -221,7 +229,7 @@ export class EmojiCatalog {
     return { emoji, name, shortcodes:[...shortcodes], category, ...(deep ? structuredClone(row) : {}) };
   }
 
-  private page(query: string, options: EmojiCatalogSearchOptions): EmojiSearch {
+  private page(query: string, options: EmojiCatalogSearchOptions): EmojiCatalogSearchPage {
     if (options.limit !== undefined && (!Number.isSafeInteger(options.limit) || options.limit < 1)) invalid('Limit must be a positive integer.');
     const limit = Math.min(options.limit ?? 20, 50), offset = options.offset ?? 0;
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) invalid('Offset must be an integer between 0 and 100000.');
@@ -247,11 +255,12 @@ export class EmojiCatalog {
         return score === 100 ? [] : [{ row, score }];
       });
       rows = scored.sort((a,b) => a.score - b.score || (this.data.localization?.resolved_locale
-        ? this.compareNames(a.row.name, b.row.name) || a.row.emoji.localeCompare(b.row.emoji)
-        : a.row.name.localeCompare(b.row.name))).map(({ row }) => row);
+        ? this.compareNames(a.row.name ?? a.row.emoji, b.row.name ?? b.row.emoji) || a.row.emoji.localeCompare(b.row.emoji)
+        : (a.row.name ?? a.row.emoji).localeCompare(b.row.name ?? b.row.emoji))).map(({ row }) => row);
     }
-    const page = rows.slice(offset, offset + limit), paged = !query || ['category', 'subcategory', 'version', 'maxVersion', 'includeSkinTones', 'offset'].some(key => options[key as keyof EmojiCatalogSearchOptions] !== undefined);
-    return { q: query, emojis: page.map(row => this.project(row, options.deep === true)), ...(paged ? { total: rows.length, next_offset: offset + page.length < rows.length ? offset + page.length : null } : {}) };
+    const page = rows.slice(offset, offset + limit);
+    const end = offset + page.length;
+    return { q: query, emojis: page.map(row => this.project(row, options.deep === true)), total: rows.length, next_offset: end < rows.length ? end : null };
   }
 
   private filtered(options: EmojiCatalogSearchOptions): Emoji[] {

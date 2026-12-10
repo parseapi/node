@@ -15,7 +15,7 @@ it('preserves nullable name evidence and sends optional context', async () => {
 	expect(result).not.toHaveProperty('countries');
 	expect(result).toMatchObject({ future: true, gender: null, salutation: null });
 	await parse.name('Andrea / Smith', { country: 'IT', deep: true, retries: 0 });
-	expect(urls).toEqual(['https://api.parseapi.com/name/%E7%8E%8B', 'https://api.parseapi.com/name/Andrea%20%2F%20Smith?country=IT&deep=true']);
+	expect(urls).toEqual(['https://api.parseapi.com/name/%E7%8E%8B', 'https://api.parseapi.com/name/Andrea%20%2F%20Smith?country=IT']);
 });
 
 it('passes the formatting locale and preserves flat, nullable and older name detail', async () => {
@@ -37,5 +37,5 @@ it('passes the formatting locale and preserves flat, nullable and older name det
 		expectTypeOf(result?.directory).toEqualTypeOf<string | null | undefined>();
 		expectTypeOf(result?.initials).toEqualTypeOf<string | null | undefined>();
 	}
-	for (const url of urls) expect(Object.fromEntries(url.searchParams)).toEqual({ country: 'US', deep: 'true', name_locale: 'en-GB' });
+	for (const url of urls) expect(Object.fromEntries(url.searchParams)).toEqual({ country: 'US', name_locale: 'en-GB' });
 });

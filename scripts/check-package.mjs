@@ -17,13 +17,13 @@ async function main() {
 	let cardRequests = 0;
   const parse = parseAPI('fixture', { fetch: async (_input, init) => {
     const headers = new Headers(init?.headers);
-    if (headers.get('X-API-Version') !== '2.2.0') throw new Error('Packaged SDK must pin API 2.2.0');
+    if (headers.get('X-API-Version') !== '2.4.0') throw new Error('Packaged SDK must pin API 2.4.0');
     if (headers.has('Parse-Version')) throw new Error('Packaged SDK must send only the canonical API version header');
     if (headers.get('X-API-Key') !== 'fixture') throw new Error('Packaged SDK must preserve credentials');
     if (String(_input).endsWith('/agent/preflight')) {
       if (init?.method !== 'POST' || headers.get('Content-Type') !== 'application/json') throw new Error('Preflight must use JSON POST');
       const task = JSON.parse(String(init?.body));
-      if (task.operations[0].operation !== 'email' || task.budget_usd !== '2.50') throw new Error('Preflight task was changed');
+      if (task.operations[0].operation !== 'email_verify' || task.budget_usd !== '2.50') throw new Error('Preflight task was changed');
       return new Response('{"estimate_only":true,"cost":{"maximum_usd":null},"budget":{"enforced":false}}');
     }
     if (String(_input).includes('/stack/unavailable.example')) return new Response(JSON.stringify({ domain: 'unavailable.example', url: 'https://unavailable.example/', checked_at: null, cms: null, servers: null, frameworks: null, ecommerce: null, analytics: null, chat: null, payments: null, hosting: null }));
@@ -37,8 +37,8 @@ async function main() {
     if (url.pathname.startsWith('/card/')) {
       cardRequests++;
       if (url.pathname === '/card/51' && url.search === '') return new Response(JSON.stringify({bin:'51',brand:'mastercard',brand_name:'Mastercard',logo:'https://cdn.parseapi.com/card/mastercard.svg'}));
-      if (url.pathname === '/card/000000' && url.search === '?deep=true') return new Response(JSON.stringify({ bin: '000000', brand: null, brand_name: null, logo: 'https://cdn.parseapi.com/card/generic.svg' }));
-      if (url.pathname !== '/card/00%201234-56' || url.search !== '?deep=true') throw new Error('Packed Card must preserve and encode the BIN once');
+      if (url.pathname === '/card/000000' && url.search === '') return new Response(JSON.stringify({ bin: '000000', brand: null, brand_name: null, logo: 'https://cdn.parseapi.com/card/generic.svg' }));
+      if (url.pathname !== '/card/00%201234-56' || url.search !== '') throw new Error('Packed Card must preserve and encode the BIN once');
       return new Response(JSON.stringify({ bin: '00123456', brand: null, brand_name: null, logo: 'https://cdn.parseapi.com/card/generic.svg', prefix: '001234', country: null, issuer: null, type: null, prepaid: false }));
     }
     if (url.pathname === '/country/RETRY') return new Response('{"code":"rate_limited","message":"Wait","request_id":"req_fixture"}', { status: 429, headers: { 'Retry-After': '60' } });
@@ -46,15 +46,15 @@ async function main() {
       if (url.searchParams.get('path') !== '0,0|0,2' || url.searchParams.get('samples') !== '3') throw new Error('Elevation path/sample mapping differs');
       return new Response(JSON.stringify({ points: [{ latitude: 0, longitude: 0, elevation: 0, elevation_ft: 0, resolution: 460 }, { latitude: 0, longitude: 1, elevation: null, elevation_ft: null, resolution: null }, { latitude: 0, longitude: 2, elevation: -20, elevation_ft: -66, resolution: 460 }] }));
     }
-    const directoryProfile = { id: 'co_222222222222', name: 'Acme', country: 'US', website: null, listings: [], address: null, description: null, logo: null, socials: [], founded: { value: '1998', precision: 'year' }, employees: { count: 0, as_of: '2025-12-31', scope: 'consolidated_group', method: 'future_method', approximate: false }, sources: [] };
+    const directoryProfile = { id: 'co_222222222222', name: 'Acme', country: 'US', website: null, listings: [], address: null, description: null, logo: null, social_profiles: [], founded: 1998, employees: { count: 0, as_of: '2025-12-31', scope: 'consolidated_group', method: 'future_method' } };
     if (url.pathname.startsWith('/company/id/')) return new Response(JSON.stringify(directoryProfile));
     if (url.pathname === '/company') {
       if (url.searchParams.has('industry')) {
         const discoveryParams: Record<string, string> = {}; url.searchParams.forEach((value, key) => { discoveryParams[key] = value; });
-        if (JSON.stringify(discoveryParams) !== JSON.stringify({country:'US',industry:'0700',industry_type:'sic',limit:'2',cursor:'opaque+/=',deep:'true'})) throw new Error('Packed SIC filters/cursor mapping differs');
+        if (JSON.stringify(discoveryParams) !== JSON.stringify({country:'US',industry:'0700',industry_type:'sic',limit:'2',cursor:'opaque+/='})) throw new Error('Packed SIC filters/cursor mapping differs');
       } else if (!url.searchParams.has('q')) {
         if (url.search !== '?country=US') throw new Error('Packed country-only discovery differs');
-      } else if (url.searchParams.get('q') !== 'Acme' || url.searchParams.get('deep') !== 'true') throw new Error('Directory selector/deep mapping differs');
+      } else if (url.searchParams.get('q') !== 'Acme' || url.searchParams.has('deep')) throw new Error('Directory selector/deep mapping differs');
       return new Response(JSON.stringify({ companies: [{ ...directoryProfile, match: url.searchParams.has('q') ? { field: 'name', value: 'Acme' } : { field: 'filters', value: null } }], next: null }));
     }
     return new Response('{"country":"US"}');
@@ -97,7 +97,7 @@ async function main() {
   if (checkedAt !== '2026-09-21T12:00:00Z' || version !== null || stack.frameworks?.[0]?.technology !== 'nextjs' || stack.cms?.[0]?.technology !== 'wordpress' || stack.cms[0].version !== '6.8.2' || stack.cms?.[1]?.technology !== 'ghost' || stack.servers?.length !== 2 || stack.servers[0].technology !== 'nginx' || Object.hasOwn(stack, 'deep')) throw new Error('Packed Stack must preserve homepage observations and multiple CMS and server results');
   const unavailable = await parse.stack('unavailable.example', { deep: true });
   if (unavailable.frameworks !== null || unavailable.cms !== null || unavailable.servers !== null || unavailable.checked_at !== null || Object.hasOwn(unavailable, 'deep')) throw new Error('Packed Stack must preserve an incomplete check');
-  const estimate = await parse.preflight({ operations: [{ operation: 'email', count: 100, deep: true }], budget_usd: '2.50' });
+  const estimate = await parse.preflight({ operations: [{ operation: 'email_verify', count: 100 }], budget_usd: '2.50' });
   const maximum: string | null = estimate.cost.maximum_usd;
   if (maximum !== null || estimate.budget?.enforced !== false) throw new Error('Preflight must preserve unknowns and advisory budgets');
   await parse.country.states('US', { signal: new AbortController().signal });
@@ -115,10 +115,10 @@ async function main() {
   const company = await parse.company(' ');
   const number: string | null = company.company;
   const directory = await parse.company.id('co_222222222222', { deep: true });
-  const founding: string | null | undefined = directory?.founded?.value;
-  if (founding !== '1998') throw new Error('Packed directory deep must preserve founding precision');
+  const founding: number | null | undefined = directory.founded;
+  if (founding !== 1998) throw new Error('Packed directory deep must preserve the founding year');
   const employees: CompanyProfileEmployees | null | undefined = directory?.employees;
-  if (employees?.count !== 0 || employees.as_of !== '2025-12-31' || employees.scope !== 'consolidated_group' || employees.method !== 'future_method' || employees.approximate !== false) throw new Error('Packed directory employees must preserve zero, date, scope, future method and false');
+  if (employees?.count !== 0 || employees.as_of !== '2025-12-31' || employees.scope !== 'consolidated_group' || employees.method !== 'future_method') throw new Error('Packed directory employees must preserve zero, date, scope, future method and false');
   const candidates = await parse.company.search({ query: 'Acme', deep: true, signal: new AbortController().signal });
   if (candidates.companies[0]?.id !== directory.id || candidates.next !== null) throw new Error('Packed directory search differs');
   if (JSON.stringify(candidates.companies[0]?.employees) !== JSON.stringify(employees)) throw new Error('Packed search employees differ from ID output');

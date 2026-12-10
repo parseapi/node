@@ -18,14 +18,14 @@ it('adds callable directory methods without changing national company references
 	expectTypeOf<'description'>().not.toMatchTypeOf<keyof Company>();
 	await national('552 100/554', { country: 'FR', deep: true, lang: 'fr' });
 	expect(calls[0]!.url.pathname).toBe('/company/552%20100%2F554');
-	expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({ country: 'FR', deep: 'true', lang: 'fr' });
-	const idMethod = parse.company.id; await idMethod('co_id/with #?', { deep: false });
+	expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({ country: 'FR', lang: 'fr' });
+	const idMethod = parse.company.get; await idMethod('co_id/with #?', { deep: false });
 	expect(calls[1]!.url.pathname).toBe('/company/id/co_id%2Fwith%20%23%3F');
 	expect(Object.fromEntries(calls[1]!.url.searchParams)).toEqual({});
 });
 
 it.each([
-	[{ query: 'Café & Labs', country: 'US', limit: 3, cursor: 'page+/=?', deep: true }, { q: 'Café & Labs', country: 'US', limit: '3', cursor: 'page+/=?', deep: 'true' }],
+	[{ query: 'Café & Labs', country: 'US', limit: 3, cursor: 'page+/=?', deep: true }, { q: 'Café & Labs', country: 'US', limit: '3', cursor: 'page+/=?' }],
 	[{ domain: 'https://www.example.com/a?b=c&d=e', deep: false }, { domain: 'https://www.example.com/a?b=c&d=e' }],
 	[{ ticker: 'BRK/B', exchange: 'NYSE', country: 'US' }, { ticker: 'BRK/B', exchange: 'NYSE', country: 'US' }],
 	[{ identifier: '0000081061', authority: 'SEC' }, { identifier: '0000081061', authority: 'SEC' }],
@@ -34,7 +34,7 @@ it.each([
 	expect(await parse.company.search(options)).toEqual({ companies: [], next: null });
 	expect(calls).toHaveLength(1); expect(calls[0]!.url.pathname).toBe('/company');
 	expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual(query);
-	expect(new Headers(calls[0]!.init?.headers).get('X-API-Version')).toBe('2.2.0');
+	expect(new Headers(calls[0]!.init?.headers).get('X-API-Version')).toBe('2.4.0');
 	expect(calls[0]!.init?.redirect).toBe('manual');
 });
 
@@ -45,8 +45,8 @@ it('directory options omit language and coverage sends no product query paramete
 	const extras = { lang: 'fr', country: 'FR', deep: true, timeoutMs: 1000, retries: 0 };
 	await parse.company.id(profile.id, extras);
 	await parse.company.search({ query: 'Cloudflare', ...extras });
-	expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({ deep: 'true' });
-	expect(Object.fromEntries(calls[1]!.url.searchParams)).toEqual({ q: 'Cloudflare', country: 'FR', deep: 'true' });
+	expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({  });
+	expect(Object.fromEntries(calls[1]!.url.searchParams)).toEqual({ q: 'Cloudflare', country: 'FR' });
 });
 
 it('preserves omitted, empty, old, null and populated deep bags and unknown response fields', async () => {
@@ -130,7 +130,7 @@ it('discovers by country or exact SIC and retains filters while toggling deep on
 	await parse.company.search({ query: 'Example', country: 'US', industry: '0700', industry_type: 'sic', limit: 2, deep: false });
 	expect(calls.map(call => Object.fromEntries(call.url.searchParams))).toEqual([
 		{ country: 'US' }, { industry: '0700', industry_type: 'sic' },
-		{ country: 'US', industry: '0700', industry_type: 'sic', limit: '2', cursor: 'page+/=?', deep: 'true' },
+		{ country: 'US', industry: '0700', industry_type: 'sic', limit: '2', cursor: 'page+/=?' },
 		{ q: 'Example', country: 'US', industry: '0700', industry_type: 'sic', limit: '2' },
 	]);
 	expectTypeOf<CompanySearchOptions['industry_type']>().toEqualTypeOf<string | undefined>();

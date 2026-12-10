@@ -19,12 +19,12 @@ it('keeps existing method references and forwards filters, explicit false and na
 	await parse.emoji.browse({ includeSkinTones: false, offset: 2 });
 	await parse.emoji.categories();
 	expect(calls[0]!.pathname).toBe('/emoji/%3Acat%3A');
-	expect(Object.fromEntries(calls[0]!.searchParams)).toEqual({ shortcode_source: 'github', deep: 'true' });
+	expect(Object.fromEntries(calls[0]!.searchParams)).toEqual({ shortcode_source: 'github' });
 	expect(Object.fromEntries(calls[1]!.searchParams)).toEqual({ q: 'smile', category: 'Smileys & Emotion', subcategory: 'face-smiling', version: '17.0', max_version: '18.0', include_skin_tones: 'false', offset: '0', limit: '2' });
 	expect(Object.fromEntries(calls[2]!.searchParams)).toEqual({ include_skin_tones: 'false', offset: '2' });
 	expect(calls[3]!.pathname).toBe('/emoji/categories');
 	expect(calls[3]!.search).toBe('');
-	expectTypeOf<EmojiSearch['total']>().toEqualTypeOf<number | undefined>();
+	expectTypeOf<EmojiSearch['total']>().toEqualTypeOf<number>();
 });
 
 it('posts raw text privately and preserves complete sequence metadata, counts and UTF-16 positions', async () => {
@@ -33,10 +33,10 @@ it('posts raw text privately and preserves complete sequence metadata, counts an
 	const fetch = vi.fn(async (input, init?: RequestInit) => {
 		const url = new URL(String(input));
 		expect(url.pathname).toBe('/emoji/parse');
-		expect(Object.fromEntries(url.searchParams)).toEqual({ text, lang: 'fr', deep: 'true' });
+		expect(Object.fromEntries(url.searchParams)).toEqual({ text, lang: 'fr' });
 		expect(init?.method ?? 'GET').toBe('GET');
 		expect(init?.body).toBeUndefined();
-		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.2.0');
+		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.4.0');
 		expect(init?.redirect).toBe('manual');
 		return new Response(JSON.stringify(payload));
 	});
