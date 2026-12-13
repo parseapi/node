@@ -1,5 +1,5 @@
 /** Headless entry point: no fetch client, DOM, storage, eval or import-time work. */
-/** API 2.2 response types. Optional requested detail lives at its natural resource home. */
+/** API 2.5 response types. Optional requested detail lives at its natural resource home. */
 /** Optional requested detail fields are nullable and live on the resource. */
 type Deep<T> = Partial<{ [K in keyof T]: T[K] | null; }>;
 interface EmojiSkin {

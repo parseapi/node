@@ -1,8 +1,8 @@
 import { expect, expectTypeOf, it } from 'vitest';
 import { parseAPI, type Postal, type PostalLocality, type PostalNearbyItem, type PostalDistanceEnd } from '../src/index.js';
 
-const choice = { city: 'SYDNEY', state: 'NSW', state_name: 'New South Wales', future: true };
-const other = { city: 'HAYMARKET', state: 'NSW', state_name: 'New South Wales' };
+const choice = { city: null, city_name: 'SYDNEY', state: 'NSW', state_name: 'New South Wales', future: true };
+const other = { city: null, city_name: 'HAYMARKET', state: 'NSW', state_name: 'New South Wales' };
 
 it.each([undefined, null, [], [choice], [choice, other]])('preserves core suburb choices without inferring a city: %j', async localities => {
 	const body = { postal: '2000', country: 'AU', city: null, ...(localities === undefined ? {} : { localities }) };
@@ -15,7 +15,7 @@ it.each([undefined, null, [], [choice], [choice, other]])('preserves core suburb
 
 it('keeps the addition optional and limited to full lookup results', () => {
 	expectTypeOf<Postal['localities']>().toEqualTypeOf<PostalLocality[] | null | undefined>();
-	expectTypeOf<PostalLocality>().toEqualTypeOf<{ city: string; state: string; state_name: string }>();
+	expectTypeOf<PostalLocality>().toEqualTypeOf<{ city: string | null; city_name: string; state: string; state_name: string }>();
 	expectTypeOf<'localities' extends keyof PostalNearbyItem ? true : false>().toEqualTypeOf<false>();
 	expectTypeOf<'localities' extends keyof PostalDistanceEnd ? true : false>().toEqualTypeOf<false>();
 });

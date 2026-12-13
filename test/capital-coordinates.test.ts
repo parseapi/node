@@ -2,8 +2,8 @@ import { expect, expectTypeOf, it } from 'vitest';
 import { parseAPI, type CountryCapital, type StateCapital } from '../src/index.js';
 
 it('exposes one public spelling on both capital models', () => {
- expectTypeOf<keyof CountryCapital>().toEqualTypeOf<'name' | 'latitude' | 'longitude'>();
- expectTypeOf<keyof StateCapital>().toEqualTypeOf<'name' | 'latitude' | 'longitude'>();
+ expectTypeOf<keyof CountryCapital>().toEqualTypeOf<'city' | 'name' | 'latitude' | 'longitude'>();
+ expectTypeOf<keyof StateCapital>().toEqualTypeOf<'city' | 'name' | 'latitude' | 'longitude'>();
 });
 
 it('reads Country and State coordinates in Core and Deep without changing zero or null', async () => {

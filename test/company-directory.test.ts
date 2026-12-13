@@ -2,7 +2,7 @@ import { afterEach, expect, expectTypeOf, it, vi } from 'vitest';
 import { parseAPI, ParseAPIError, type Company, type CompanyOptions, type CompanyProfile, type CompanyProfileDeep, type CompanyProfileEmployees, type CompanyProfileRegistration, type CompanySearch, type CompanySearchOptions, type CompanyIdOptions } from '../src/index.js';
 
 afterEach(() => vi.useRealTimers());
-const profile: CompanyProfile = { id: 'co_xw3f22es6cjq', name: 'Cloudflare, Inc.', country: 'US', website: 'https://www.cloudflare.com/', listings: [{ exchange: 'NYSE', symbol: 'NET' }], address: null };
+const profile: CompanyProfile = { company: 'co_xw3f22es6cjq', name: 'Cloudflare, Inc.', country: 'US', website: 'https://www.cloudflare.com/', listings: [{ exchange: 'NYSE', symbol: 'NET' }], address: null };
 const response = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Retry-After': '0' } });
 function setup(value: unknown = profile) {
 	const calls: { url: URL; init?: RequestInit }[] = [];
@@ -34,7 +34,7 @@ it.each([
 	expect(await parse.company.search(options)).toEqual({ companies: [], next: null });
 	expect(calls).toHaveLength(1); expect(calls[0]!.url.pathname).toBe('/company');
 	expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual(query);
-	expect(new Headers(calls[0]!.init?.headers).get('X-API-Version')).toBe('2.4.0');
+	expect(new Headers(calls[0]!.init?.headers).get('X-API-Version')).toBe('2.5.0');
 	expect(calls[0]!.init?.redirect).toBe('manual');
 });
 
@@ -43,7 +43,7 @@ it('directory options omit language and coverage sends no product query paramete
 	expectTypeOf<'lang'>().not.toMatchTypeOf<keyof CompanySearchOptions>();
 	const { parse, calls } = setup();
 	const extras = { lang: 'fr', country: 'FR', deep: true, timeoutMs: 1000, retries: 0 };
-	await parse.company.id(profile.id, extras);
+	await parse.company.id(profile.company, extras);
 	await parse.company.search({ query: 'Cloudflare', ...extras });
 	expect(Object.fromEntries(calls[0]!.url.searchParams)).toEqual({  });
 	expect(Object.fromEntries(calls[1]!.url.searchParams)).toEqual({ q: 'Cloudflare', country: 'FR' });
@@ -55,7 +55,7 @@ it('preserves omitted, empty, old, null and populated deep bags and unknown resp
 	expectTypeOf<CompanyProfileDeep['socials']>().toEqualTypeOf<string[] | null | undefined>();
 	for (const extra of [{}, {}, { legal_name: 'Prior name' }, { description: null, logo: null, socials: null, founded: null, sources: null }, { deep: populated, future: { unknown: true } }]) {
 		const payload = { ...profile, ...extra }, { parse, calls } = setup(payload);
-		expect(await parse.company.id(profile.id, { deep: true })).toEqual(payload); expect(calls).toHaveLength(1);
+		expect(await parse.company.id(profile.company, { deep: true })).toEqual(payload); expect(calls).toHaveLength(1);
 		const search = { companies: [{ ...payload, match: { field: 'future-field', value: null, future: true } }], next: 'opaque', future: 0 };
 		expect(await setup(search).parse.company.search({ query: 'Cloudflare', deep: true })).toEqual(search);
 	}
@@ -75,7 +75,7 @@ it('leaves selector validation to the API and distinguishes empty search from er
 it('retains per-call retry controls on every directory method', async () => {
 	for (const method of ['id', 'search'] as const) {
 		let calls = 0; const parse = parseAPI('fixture', { retries: 0, fetch: async () => ++calls === 1 ? response({ code: 'unavailable' }, 503) : response({ ok: true }) });
-		if (method === 'id') await parse.company.id(profile.id, { retries: 1 });
+		if (method === 'id') await parse.company.id(profile.company, { retries: 1 });
 		if (method === 'search') await parse.company.search({ domain: 'example.com', retries: 1 });
 		expect(calls).toBe(2);
 	}
@@ -92,9 +92,9 @@ it('cancellation aborts a directory request without retrying or leaking controls
 it('per-call timeout overrides the client timeout and never becomes a query field', async () => {
 	vi.useFakeTimers(); const calls: string[] = [];
 	const fetch = vi.fn((input, init) => new Promise<Response>((_resolve, reject) => { calls.push(String(input)); init?.signal?.addEventListener('abort', () => reject(init.signal!.reason), { once: true }); }));
-	const pending = parseAPI('fixture', { fetch, timeoutMs: 10000 }).company.id(profile.id, { timeoutMs: 20, retries: 0 });
+	const pending = parseAPI('fixture', { fetch, timeoutMs: 10000 }).company.id(profile.company, { timeoutMs: 20, retries: 0 });
 	const checked = expect(pending).rejects.toMatchObject({ name: 'TimeoutError' }); await vi.advanceTimersByTimeAsync(20); await checked;
-	expect(calls).toEqual([`https://api.parseapi.com/company/id/${profile.id}`]);
+	expect(calls).toEqual([`https://api.parseapi.com/company/id/${profile.company}`]);
 });
 
 
@@ -111,7 +111,7 @@ it('preserves dated employee headcount, zero, false, null and future codes on ID
 	];
 	for (const employees of observations) {
 		const payload = { ...profile, ...(employees === undefined ? {} : { employees }) };
-		const result = await setup(payload).parse.company.id(profile.id, { deep: true });
+		const result = await setup(payload).parse.company.id(profile.company, { deep: true });
 		expect(result).toEqual(payload);
 		expect(result?.employees).toEqual(employees);
 		if (employees === undefined) expect(Object.hasOwn(result!, 'employees')).toBe(false);
@@ -143,7 +143,7 @@ it('preserves registry source roles, exact identifiers, dates and empty versus a
  const registration: CompanyProfileRegistration = {"authority":"RA000599","number":"0001234567","jurisdiction":{"country":"US","state":"CO"},"role":"domestic","legal_form":{"code":"DNC","name":"Domestic Non-profit Corporation"},"status":"Good Standing","formation_date":"2004-02-29","address":{"kind":"principal","line1":"12 Main St.","line2":"Suite 2","city":"Example","state":"CO","postal":"00123-0001","country_raw":"US"}};
  for (const deep of [{}, { registrations: null }, { registrations: [] }, { registrations: [registration], sources: [{"type":"business_register","url":"https://data.colorado.gov/Business/Business-Entities-in-Colorado/4ykn-tg5h","fields":["registrations"],"observed_at":"2026-09-23T15:00:52.763514Z","updated_at":null}] }, { registrations: [{ ...registration, role: 'future_role', status: 'future_status', formation_date: null, address: null }] }]) {
   const payload = { ...profile, ...deep };
-  expect(await setup(payload).parse.company.id(profile.id, { deep: true })).toEqual(payload);
+  expect(await setup(payload).parse.company.id(profile.company, { deep: true })).toEqual(payload);
   const page = { companies: [{ ...payload, match: { field: 'identifier', value: registration.number } }], next: null };
   expect(await setup(page).parse.company.search({ identifier: registration.number, authority: registration.authority, deep: true })).toEqual(page);
  }
@@ -154,7 +154,7 @@ it('preserves registry source roles, exact identifiers, dates and empty versus a
 it('preserves the new company collections with nullable account metadata and contact types', async () => {
  const deep: CompanyProfileDeep = {"domains": [{"domain": "other.example", "url": null}], "social_profiles": [{"platform": "future-platform", "url": "https://social.example/acme", "handle": null}], "phone_numbers": [{"number": "617-555-0100", "type": "office"}], "email_addresses": [{"address": "help@example.com", "type": null}]};
  const { parse } = setup({ ...profile, ...deep });
- const result = await parse.company.id(profile.id, { deep: true });
+ const result = await parse.company.id(profile.company, { deep: true });
  expect(result).toMatchObject(deep);
  expect(result?.phone_numbers?.[0]?.type).toBe('office');
  expect(result?.social_profiles?.[0]?.handle).toBeNull();

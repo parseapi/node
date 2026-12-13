@@ -1,4 +1,4 @@
-/** API 2.2 response types. Optional requested detail lives at its natural resource home. */
+/** API 2.5 response types. Optional requested detail lives at its natural resource home. */
 /** Optional requested detail fields are nullable and live on the resource. */
 export type Deep<T> = Partial<{ [K in keyof T]: T[K] | null; }>;
 export interface IpDeep {
@@ -103,6 +103,7 @@ export interface Country extends Omit<Deep<CountryDeep>, 'blocs' | 'borders' | '
   postal_regex?: string | null;
 }
 export interface CountryCapital {
+  city: string | null;
   name: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -121,6 +122,7 @@ export interface CountryStates {
   states: CountryStateItem[];
 }
 export interface StateCapital {
+  city: string | null;
   name: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -250,16 +252,19 @@ export interface PostalMetro {
   /** Percentage of ZIP addresses, from 0 to 100; null or absent is unknown. */
   share_percent?: number | null;
 }
-/** A supported Australian postcode suburb choice, independent of the scalar city. */
+/** A supported postal locality choice, independent of the scalar city. */
 export interface PostalLocality {
-  city: string;
+  city: string | null;
+  city_name: string;
   state: string;
   state_name: string;
 }
-export interface Postal extends Omit<Deep<PostalDeep>, 'city' | 'city_local' | 'country' | 'country_name' | 'county' | 'county_name' | 'county_name_local' | 'latitude' | 'localities' | 'longitude' | 'postal' | 'state' | 'state_name' | 'state_name_local' | 'tax' | 'tax_rate' | 'tax_rate_city' | 'tax_rate_county' | 'tax_rate_special' | 'tax_rate_state' | 'timezone' | 'type'> {
+export interface Postal extends Omit<Deep<PostalDeep>, 'city' | 'city_name' | 'city_name_local' | 'country' | 'country_name' | 'county' | 'county_name' | 'county_name_local' | 'latitude' | 'localities' | 'longitude' | 'postal' | 'state' | 'state_name' | 'state_name_local' | 'tax' | 'tax_rate' | 'tax_rate_city' | 'tax_rate_county' | 'tax_rate_special' | 'tax_rate_state' | 'timezone' | 'type'> {
+  map?: string | null;
   postal: string;
   city: string | null;
-  city_local: string | null;
+  city_name: string | null;
+  city_name_local: string | null;
   /** Null/missing is unknown. An empty list has no eligible choices. One choice does not imply city. */
   localities?: PostalLocality[] | null;
   county: string | null;
@@ -278,8 +283,10 @@ export interface Postal extends Omit<Deep<PostalDeep>, 'city' | 'city_local' | '
   tax?: PostalTax | null;
 }
 export interface PostalNearbyItem extends Omit<Deep<PostalMetrosDeep>, 'city' | 'country' | 'distance' | 'distance_mi' | 'postal' | 'state'> {
+  map?: string | null;
   postal: string;
   city: string | null;
+  city_name: string | null;
   state: string | null;
   country: string;
   distance: number;
@@ -295,6 +302,7 @@ export interface PostalNearby extends Omit<Deep<PostalMetrosDeep>, 'country' | '
 export interface PostalDistanceEnd extends Omit<Deep<PostalMetrosDeep>, 'city' | 'postal'> {
   postal: string;
   city: string | null;
+  city_name: string | null;
 }
 export interface PostalDistance {
   country: string;
@@ -456,6 +464,8 @@ export interface Mx {
   mx: MxRecord[];
 }
 export interface UseragentDeviceDeep {
+  brand_icon?: string | null;
+  icon?: string | null;
   type: string | null;
   brand: string | null;
   model: string | null;
@@ -463,6 +473,7 @@ export interface UseragentDeviceDeep {
   touchscreen: boolean | null;
 }
 export interface UseragentOsDeep {
+  icon?: string | null;
   name: string | null;
   version: string | null;
   platform: string | null;
@@ -472,12 +483,14 @@ export interface UseragentBrowserBrand {
   version: string;
 }
 export interface UseragentBrowserDeep {
+  icon?: string | null;
   name: string | null;
   version: string | null;
   type: string | null;
   brands?: UseragentBrowserBrand[];
 }
 export interface UseragentEngineDeep {
+  icon?: string | null;
   name: string | null;
   version: string | null;
 }
@@ -566,10 +579,10 @@ export type Time24 = TimeDatetimeFields<Omit<TimeFields, 'to' | 'targets' | 'loc
   to?: TimeDatetimeFields<TimezoneConversionTarget>[] | null;
   location?: ({
     status: 'resolved';
-  } & Pick<TimeLocationCandidate, 'id' | 'name' | 'country' | 'state' | 'latitude' | 'longitude'>) | {
+  } & Pick<TimeLocationCandidate24, 'id' | 'name' | 'country' | 'state' | 'latitude' | 'longitude'>) | {
     status: 'ambiguous' | 'not_found';
     input: TimeLocationInput;
-    candidates: TimeLocationCandidate[];
+    candidates: TimeLocationCandidate24[];
     truncated: boolean;
   };
 };
@@ -668,7 +681,7 @@ export interface PointElectoral {
   congress: number | null;
 }
 export interface PointDeep {
-  city: PointCity | null;
+  nearest: PointCity | null;
   /** Missing on older responses; null when no supported electoral district is known. */
   electoral?: PointElectoral | null;
   elevation: number | null;
@@ -940,6 +953,7 @@ export interface EmojiUnresolved extends EmojiPosition {
   reason: 'unknown' | 'ambiguous' | 'unavailable';
 }
 export interface Address {
+  city_name: string | null;
   electoral?: PointElectoral | null;
   address: string | null;
   valid: boolean;
@@ -959,6 +973,7 @@ export interface Address {
   longitude: number | null;
 }
 export interface AddressSuggestion {
+  city_name: string | null;
   address: string;
   number: string | null;
   street: string | null;
@@ -972,7 +987,7 @@ export interface AddressSuggestion {
 export interface AddressSearch {
   q: string;
   postal?: string | null;
-  city?: string | null;
+  city_name?: string | null;
   state?: string | null;
   country?: string | null;
   addresses: AddressSuggestion[];
@@ -1015,7 +1030,7 @@ export interface CompanyProfileListing {
   exchange: string;
   symbol: string;
 }
-export interface CompanyProfileAddress {
+export interface CompanyProfileAddress24 {
   type: string;
   street: string | null;
   city: string | null;
@@ -1134,7 +1149,7 @@ export interface CompanyProfileDeep {
   websites?: CompanyProfileWebsite[] | null;
   identifiers?: CompanyProfileIdentifier[] | null;
   incorporated?: string | null;
-  addresses?: CompanyProfileAddress[] | null;
+  addresses?: CompanyProfileAddress24[] | null;
   industries?: CompanyProfileIndustry[] | null;
   parent?: string | null;
   description?: string | null;
@@ -1156,7 +1171,7 @@ interface CompanyProfileFields extends Omit<Deep<CompanyProfileDeep>, 'address' 
   country: string | null;
   website: string | null;
   listings: CompanyProfileListing[] | null;
-  address: CompanyProfileAddress | null;
+  address: CompanyProfileAddress24 | null;
 }
 /** Why a candidate matched. Field/type/authority/exchange values remain extensible strings. */
 export interface CompanyMatch {
@@ -1337,7 +1352,10 @@ export interface CountyDeep {
   land_area: number | null;
   /** Water area in km2. Null when the source publishes total only. */
   water_area: number | null;
-  seat: string | null;
+  seat: {
+    city: string | null;
+    name: string;
+  } | null;
   /** Median annual property tax payable on owner-occupied homes in this statistical area. Null when unsupported, missing or censored. */
   property_tax?: PropertyTax | null;
 }
@@ -1389,6 +1407,7 @@ export interface PhoneDeep {
   timezone: string | null;
 }
 export interface CarrierDeep {
+  city_name: string | null;
   /** Issuing rate-center city. */
   city: string | null;
   state: string | null;
@@ -1512,7 +1531,7 @@ export interface PointCity {
   longitude: number | null;
   distance: number;
   distance_mi: number;
-  id: string;
+  city: string;
 }
 export interface WeatherCurrentDeep {
   dewpoint: number | null;
@@ -1546,7 +1565,7 @@ export interface TimeLocationInput {
   type: string;
   value: string;
 }
-export interface TimeLocationCandidate {
+export interface TimeLocationCandidate24 {
   id?: string | null;
   name?: string | null;
   country?: string | null;
@@ -1556,6 +1575,9 @@ export interface TimeLocationCandidate {
   longitude?: number | null;
 }
 /** Matched place on success, or resolution choices when no clock is available. */
+export type TimeLocationCandidate = Omit<TimeLocationCandidate24, 'id'> & {
+  city?: string;
+};
 export interface TimeLocation extends TimeLocationCandidate {
   input?: TimeLocationInput;
   status?: string;
@@ -1754,21 +1776,70 @@ export type StateDistrictDeep = StateCountyDeep;
 /** @deprecated Use StateCounties. Returned JSON uses counties on API 2.2. */
 export type StateDistricts = StateCounties;
 /** Responses returned by the current SDK. */
-export type Ip = Ip24;
-export type City = City24;
-export type CityParent = CityParent24;
-export type CityNearest = CityNearest24;
-export type CitySearch = CitySearch24;
-export type CityNearby = CityNearby24;
-export type CityNearbyCoordinates = CityNearbyCoordinates24;
-export type CityList = CityList24;
+export type Ip25 = Ip24 & {
+  map?: string | null;
+  city_name?: string | null;
+};
+export type CityParent25 = Omit<CityParent24, 'id'> & {
+  city: CityParent24['id'];
+};
+export type City25 = Omit<City24, 'id' | 'parent'> & {
+  city: City24['id'];
+  map?: string | null;
+  parent: CityParent25 | null;
+};
+export type Ip = Ip25;
+export type City = City25;
+export type CityParent = CityParent25;
+export type CityNearest = City25 & Pick<CityNearest24, 'distance' | 'distance_mi'>;
+export type CitySearch = Omit<CitySearch24, 'cities'> & {
+  cities: City25[];
+};
+export type CityNearby = Omit<CityNearby24, 'nearby'> & {
+  city_name: string | null;
+  nearby: CityNearest[];
+};
+export type CityNearbyCoordinates = Omit<CityNearbyCoordinates24, 'nearby'> & {
+  nearby: CityNearest[];
+};
+export type CityList = Omit<CityList24, 'cities'> & {
+  cities: City25[];
+};
 export type CityDistance = CityDistance24;
-export type CityRelations = CityRelations24;
-export type CompanyProfile = CompanyProfile24;
-export type CompanySearch = CompanySearch24;
+export type CityRelations = Omit<CityRelations24, 'cities' | 'city_id' | 'parent_id'> & {
+  city: string;
+  parent?: {
+    city: string;
+  } | null;
+  cities: City25[];
+};
+export type CompanyProfileAddress = CompanyProfileAddress24 & {
+  city_name: string | null;
+};
+export type CompanyProfile = Omit<CompanyProfile24, 'id' | 'parent' | 'address' | 'addresses'> & {
+  company: string;
+  address: CompanyProfileAddress | null;
+  addresses?: CompanyProfileAddress[] | null;
+  parent?: {
+    company: string;
+  } | null;
+};
+export type CompanySearch = {
+  companies: CompanyCandidate[];
+  next: string | null;
+};
 export type Hlr = Hlr24;
 export type Domain = Domain24;
-export type Time = Time24;
+export type Time = Omit<Time24, 'location'> & {
+  location?: ({
+    status: 'resolved';
+  } & Omit<TimeLocationCandidate, 'timezone'>) | {
+    status: 'ambiguous' | 'not_found';
+    input: TimeLocationInput;
+    candidates: TimeLocationCandidate[];
+    truncated: boolean;
+  };
+};
 export type TimeZones = TimeZones24;
 export type HolidayDate = HolidayDate24;
 export type Emoji = Emoji24;
@@ -1777,7 +1848,7 @@ export type EmojiBrowse = EmojiBrowse24;
 export type EmojiParse = EmojiParse24;
 export type IndustrySearch = IndustrySearch24;
 export type Useragent = Useragent24;
-export type Timezone = Time24;
+export type Timezone = Time;
 /** The code identifies the record type in a 2.4 exact-lookup conflict. */
 type LookupConflict24 = {
   code: 'ambiguous_city';
@@ -1811,6 +1882,20 @@ type LookupConflict24 = {
     name: string;
   }[];
 };
+type LookupConflict25 = Exclude<LookupConflict24, {
+  code: 'ambiguous_city' | 'ambiguous_company';
+}> | {
+  code: 'ambiguous_company';
+  matches: {
+    company: string;
+    name: string;
+  }[];
+} | {
+  code: 'ambiguous_city';
+  matches: (Omit<CityAmbiguityCandidate24, 'id'> & {
+    city: string;
+  })[];
+};
 /** Every non-2xx response from the API. Branch on `code`, never on `message`. */
 export declare class ParseAPIError extends Error {
   /** HTTP status */
@@ -1824,11 +1909,11 @@ export declare class ParseAPIError extends Error {
   /** Original Retry-After response header, when supplied. */
   readonly retryAfter: string | null;
   candidates?: CityAmbiguityCandidate[];
-  matches?: LookupConflict24['matches'];
+  matches?: LookupConflict25['matches'];
   /** Country codes that can qualify a 2.4 ambiguous Postal lookup. */
   countries?: string[];
   /** After this check, code narrows matches to the corresponding resource type. */
-  hasMatches(): this is this & LookupConflict24;
+  hasMatches(): this is this & LookupConflict25;
   /** Decode a parsed HTTP error, including when using raw 2.4 requests with fetch. */
   static fromResponse(status: number, payload: unknown, retryAfter?: string | null): ParseAPIError;
   constructor(status: number, code: string, message: string, docs?: string | null, requestId?: string | null, retryAfter?: string | null);
@@ -2248,9 +2333,9 @@ export type CompanySearchOptions = {
   identifier?: string;
   /** ISO2 country filter. */
   country?: string;
-  /** Exact four-digit SIC code string, preserving leading zeros. Requires industry_type. */
+  /** Exact four-digit SIC code string, preserving leading zeros. */
   industry?: string;
-  /** Industry namespace; currently sic. Requires industry. */
+  /** Optional compatibility field. Supply sic only with industry. */
   industry_type?: string;
   /** Exchange filter for ticker searches. */
   exchange?: string;
@@ -2424,9 +2509,11 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
     self: (opts?: IpSelfOptions) => Promise<Ip>;
   };
   continent: ((code: string, opts?: ContinentOptions) => Promise<Continent>) & {
+    list: (opts?: RequestOptions) => Promise<Record<string, unknown>>;
     countries: (code: string, opts?: ContinentCountriesOptions) => Promise<ContinentCountries>;
   };
   country: ((code: string, opts?: CountryOptions) => Promise<Country>) & {
+    list: (opts?: RequestOptions) => Promise<Record<string, unknown>>;
     states: (code: string, opts?: CountryStatesOptions) => Promise<CountryStates>;
   };
   state: ((code: string, opts?: StateOptions) => Promise<State>) & {
@@ -2464,6 +2551,11 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
     search: (query: string, opts?: AddressSearchOptions) => Promise<AddressSearch>;
   };
   company: NationalCompanyLookup & {
+    domain: (domain: string, opts?: RequestOptions) => Promise<CompanyProfile>;
+    ticker: (ticker: string, opts?: RequestOptions & {
+      exchange?: string;
+    }) => Promise<CompanyProfile>;
+    cik: (cik: string, opts?: RequestOptions) => Promise<CompanyProfile>;
     /** Look up a stable directory ID. Requested deep belongs to this profile. */
     get: (id: string, opts?: CompanyIdOptions) => Promise<CompanyProfile>;
     id: (id: string, opts?: CompanyIdOptions) => Promise<CompanyProfile>;
@@ -2505,7 +2597,10 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
   naics: ((code: string, opts?: IndustryOptions) => Promise<Industry>) & {
     search: (query: string, opts?: IndustrySearchOptions) => Promise<IndustrySearch>;
   };
-  language: (code: string, opts?: LanguageOptions) => Promise<Language>;
+  language: ((code: string, opts?: LanguageOptions) => Promise<Language>) & {
+    detect: (text: string, opts?: RequestOptions) => Promise<Record<string, unknown>>;
+  };
+  account: (opts?: RequestOptions) => Promise<Record<string, unknown>>;
   name: (name: string, opts?: NameOptions) => Promise<Name>;
   /** Current local time, UTC by default. With to, offsetless at is source wall time. */
   time: {
@@ -2526,6 +2621,19 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
     today: (opts?: DateTodayOptions) => Promise<DateInfo>;
   };
   holiday: ((country: string, opts?: HolidayOptions) => Promise<HolidayYear>) & {
+    calendar: (country: string, year: number, opts?: RequestOptions & {
+      region?: string;
+    }) => Promise<Record<string, unknown>>;
+    range: (country: string, fromDate: string, toDate: string, opts?: RequestOptions & {
+      region?: string;
+    }) => Promise<Record<string, unknown>>;
+    workdays: (country: string, fromDate: string, toDate: string, weekend: string, opts?: RequestOptions & {
+      region?: string;
+    }) => Promise<Record<string, unknown>>;
+    businessDate: (country: string, startDate: string, businessDays: number, weekend: string, opts?: RequestOptions & {
+      region?: string;
+    }) => Promise<Record<string, unknown>>;
+    month: (country: string, month: string, opts?: HolidayDateOptions) => Promise<HolidayYear>;
     date: (country: string, date: string, opts?: HolidayDateOptions) => Promise<HolidayDate>;
   };
   elevation: ((lat: number, lon: number, opts?: ElevationOptions) => Promise<Elevation>) & {
@@ -2619,11 +2727,13 @@ export interface CityNearbyCall {
   (name: string, opts?: CityNearbyOptions): Promise<CityNearby>;
   (city: {
     id: string;
-  }, opts?: Pick<CityNearbyOptions, 'radius' | 'unit' | 'limit' | 'type' | 'level' | 'sort' | keyof CityCollectionFilters | keyof CityPagingOptions | keyof LanguageOption | keyof RequestOptions>): Promise<CityNearby24>;
+  } | {
+    city: string;
+  }, opts?: Pick<CityNearbyOptions, 'radius' | 'unit' | 'limit' | 'type' | 'level' | 'sort' | keyof CityCollectionFilters | keyof CityPagingOptions | keyof LanguageOption | keyof RequestOptions>): Promise<CityNearby>;
 }
 export type CurrencyOptions = LanguageOption & DeepOption & RequestOptions;
 export type CurrencyRateOptions = {
   date?: string;
   amount?: number;
 } & RequestOptions;
-export { ParseAPIError as BulkAPIError, type LookupConflict24 };
+export { ParseAPIError as BulkAPIError, type LookupConflict24, type LookupConflict25 };

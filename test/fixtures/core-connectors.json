@@ -181,8 +181,7 @@
     "elevation": 0,
     "elevation_ft": 0,
     "resolution": null,
-    "city": {
-      "id": "city_7aj899nvwyku",
+    "nearest": {
       "name": "Fixture city",
       "name_local": null,
       "type": "city",
@@ -193,7 +192,8 @@
       "latitude": 0,
       "longitude": 0,
       "distance": 0,
-      "distance_mi": 0
+      "distance_mi": 0,
+      "city": "city_7aj899nvwyku"
     }
   },
   "industry_search": {

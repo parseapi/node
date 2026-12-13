@@ -409,7 +409,7 @@ it('uses the selected City ID for nearby and preserves the pin for existing call
 	await parse.time.zones({ country: 'US' });
 	await parse.emoji.convert('👍', { direction: 'to_shortcodes' });
 	expect(calls.map(({ url }) => new URL(url).pathname)).toEqual(['/city/id/city_ybw9xzwp7qrq/nearby', '/city/Portland/nearby', '/time', '/time/zones', '/emoji/convert']);
-	expect(calls.map(({ headers }) => headers['X-API-Version'])).toEqual(['2.4.0', ...Array(4).fill('2.4.0')]);
+	expect(calls.map(({ headers }) => headers['X-API-Version'])).toEqual(['2.5.0', ...Array(4).fill('2.5.0')]);
 	expect(new URL(calls[0]!.url).search).toBe('?radius=6&limit=1');
 	expect(new URL(calls[2]!.url).search).toBe('?iata=JFK');
 	expect(new URL(calls[3]!.url).search).toBe('?country=US');

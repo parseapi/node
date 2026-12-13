@@ -1,5 +1,5 @@
 // src/version.ts
-var API_VERSION = "2.4.0";
+var API_VERSION = "2.5.0";
 
 // src/errors.ts
 var ParseAPIError = class _ParseAPIError extends Error {
@@ -61,12 +61,16 @@ function cityErrorCandidates(input) {
 }
 function lookupMatches(code, rows) {
   if (code === "ambiguous_city") {
-    return cityErrorCandidates(rows)?.map(({ object: _object, ...city }) => city);
+    const normalized = rows.map((row) => row && typeof row === "object" && "city" in row ? { ...row, id: row.city } : row);
+    return cityErrorCandidates(normalized)?.map(({ object: _object, id: city, ...fields }) => ({ city, ...fields }));
   }
   const records = rows.filter((row) => typeof row === "object" && row !== null);
   switch (code) {
     case "ambiguous_company":
-      return records.slice(0, 2).flatMap(({ id, name }) => typeof id === "string" && typeof name === "string" ? [{ id, name }] : []);
+      return records.slice(0, 2).flatMap((row) => {
+        const company = "company" in row ? row.company : row.id;
+        return typeof company === "string" && typeof row.name === "string" ? [{ company, name: row.name }] : [];
+      });
     case "ambiguous_state":
       return records.flatMap(({ country, state, name, type }) => typeof country === "string" && typeof state === "string" && typeof name === "string" && (type === null || typeof type === "string") ? [{ country, state, name, type }] : []);
     case "ambiguous_county":
@@ -474,7 +478,7 @@ var EmojiCatalog = class {
 };
 
 // src/index.ts
-var VERSION = "1.17.0";
+var VERSION = "1.18.0";
 var DEFAULT_BASE_URL = "https://api.parseapi.com";
 var DEFAULT_TIMEOUT_MS = 1e4;
 var DEFAULT_RETRIES = 2;
@@ -545,6 +549,7 @@ function parseAPI(apiKey, options = {}) {
   validateRetries(configuredRetries);
   const doFetch = options.fetch ?? fetch;
   const lookupFields = {
+    "/language/detect": "text",
     "/useragent": "ua",
     "/email/verify": "email",
     "/emoji/parse": "text",
@@ -689,12 +694,14 @@ function parseAPI(apiKey, options = {}) {
     continent: Object.assign(
       (code, opts) => request(`/continent/${enc(code)}`, void 0, void 0, opts),
       {
+        list: (opts) => request(`/continent`, void 0, void 0, opts),
         countries: (code, opts) => request(`/continent/${enc(code)}/countries`, void 0, void 0, opts)
       }
     ),
     country: Object.assign(
       (code, opts) => request(`/country/${enc(code)}`, void 0, void 0, opts),
       {
+        list: (opts) => request(`/country`, void 0, void 0, opts),
         states: (code, opts) => request(`/country/${enc(code)}/states`, void 0, void 0, opts)
       }
     ),
@@ -731,7 +738,7 @@ function parseAPI(apiKey, options = {}) {
           limit: opts?.limit
         }, void 0, opts),
         nearest: ((lat, lon, opts) => request("/city", { lat, lon, ...cityScopeQuery(opts) }, void 0, opts)),
-        nearby: ((name, opts) => typeof name === "object" ? request(`/city/id/${enc(name.id)}/nearby`, { radius: opts?.radius, unit: opts?.unit, limit: opts?.limit, type: opts?.type, level: opts?.level, ...cityCollectionQuery(opts) }, void 0, opts) : request(`/city/${enc(name)}/nearby`, {
+        nearby: ((name, opts) => typeof name === "object" ? request(`/city/id/${enc("city" in name ? name.city : name.id)}/nearby`, { radius: opts?.radius, unit: opts?.unit, limit: opts?.limit, type: opts?.type, level: opts?.level, ...cityCollectionQuery(opts) }, void 0, opts) : request(`/city/${enc(name)}/nearby`, {
           radius: opts?.radius,
           unit: opts?.unit,
           ...cityScopeQuery(opts),
@@ -771,6 +778,9 @@ function parseAPI(apiKey, options = {}) {
     company: Object.assign(
       nationalCompany,
       {
+        domain: (domain, opts) => request(`/company/domain/${enc(domain)}`, void 0, void 0, opts),
+        ticker: (ticker, opts) => request(`/company/ticker/${enc(ticker)}`, { exchange: opts?.exchange }, void 0, opts),
+        cik: (cik, opts) => request(`/company/cik/${enc(cik)}`, void 0, void 0, opts),
         /** Look up a stable directory ID. Requested deep belongs to this profile. */
         get: getCompany,
         id: getCompany,
@@ -815,7 +825,13 @@ function parseAPI(apiKey, options = {}) {
     industry,
     /** Compatibility name for industry. */
     naics: industry,
-    language: (code, opts) => request(`/language/${enc(code)}`, void 0, void 0, opts),
+    language: Object.assign(
+      (code, opts) => request(`/language/${enc(code)}`, void 0, void 0, opts),
+      {
+        detect: (text, opts) => request(`/language/detect`, { text }, void 0, opts)
+      }
+    ),
+    account: (opts) => request(`/account`, void 0, void 0, opts),
     name: (name, opts) => request(`/name/${enc(name)}`, { country: opts?.country, name_locale: opts?.name_locale }, void 0, opts),
     /** Current local time, UTC by default. With to, offsetless at is source wall time. */
     time: Object.assign(
@@ -841,6 +857,11 @@ function parseAPI(apiKey, options = {}) {
     holiday: Object.assign(
       (country, opts) => request(`/holiday/${enc(country)}`, { year: opts?.year }, void 0, opts),
       {
+        calendar: (country, year, opts) => request(`/holiday/${enc(country)}/calendar`, { year, region: opts?.region }, void 0, opts),
+        range: (country, fromDate, toDate, opts) => request(`/holiday/${enc(country)}/range`, { from: fromDate, to: toDate, region: opts?.region }, void 0, opts),
+        workdays: (country, fromDate, toDate, weekend, opts) => request(`/holiday/${enc(country)}/workdays`, { from: fromDate, to: toDate, weekend, region: opts?.region }, void 0, opts),
+        businessDate: (country, startDate, businessDays, weekend, opts) => request(`/holiday/${enc(country)}/business-date`, { start_date: startDate, business_days: businessDays, weekend, region: opts?.region }, void 0, opts),
+        month: (country, month, opts) => request(`/holiday/${enc(country)}/${enc(month)}`, void 0, void 0, opts),
         date: (country, date, opts) => request(`/holiday/${enc(country)}/${enc(date)}`, void 0, void 0, opts)
       }
     ),

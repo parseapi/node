@@ -16,7 +16,7 @@ it('accepts the ASN reference from IP and the number returned by ASN', async () 
 	const identity: Asn = { asn: 13335, name: 'Cloudflare', country: 'US', country_name: 'United States' };
 	const paths: string[] = [];
 	const parse = parseAPI('test_key', { fetch: async (input, init) => {
-		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.4.0');
+		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.5.0');
 		const path = new URL(String(input)).pathname;
 		paths.push(path);
 		return Response.json(path.startsWith('/ip/') ? { ip: '1.1.1.1', asn: 'AS13335' } : identity);

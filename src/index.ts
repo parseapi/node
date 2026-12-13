@@ -1,9 +1,9 @@
 import type { CityLevel } from './types.js';
 import { API_VERSION } from './version.js';
 export * from './bulk.js';
-import type { Currency, CurrencyRate, Asn, Card, Address, AddressSearch, Company, CompanyProfile, CompanySearch, Caller, Carrier, City, CityNearby24, CityNearby, CityNearest, CitySearch, Continent, ContinentCountries, Country, CountryStates, DateInfo, County, Dns, Stack, Domain, Elevation, ElevationLocations, Email, EmailVerification, Emoji, EmojiSearch, EmojiBrowse, EmojiCategories, EmojiParse, EmojiConversion, EmojiCatalogData, Hlr, Industry, IndustrySearch, HolidayDate, HolidayYear, Ip, Language, Mx, Name, Phone, Point, Postal, PostalDistance, PostalNearby, State, StateCounties, Timezone, Time, TimeZones, Useragent, Weather, CityGrain, CityResource, CityCollection, CityRelations, CityDistance, CityList, CityNearbyCoordinates } from './types.js';
+import type { Currency, CurrencyRate, Asn, Card, Address, AddressSearch, Company, CompanyProfile, CompanySearch, Caller, Carrier, City, CityNearby, CityNearest, CitySearch, Continent, ContinentCountries, Country, CountryStates, DateInfo, County, Dns, Stack, Domain, Elevation, ElevationLocations, Email, EmailVerification, Emoji, EmojiSearch, EmojiBrowse, EmojiCategories, EmojiParse, EmojiConversion, EmojiCatalogData, Hlr, Industry, IndustrySearch, HolidayDate, HolidayYear, Ip, Language, Mx, Name, Phone, Point, Postal, PostalDistance, PostalNearby, State, StateCounties, Timezone, Time, TimeZones, Useragent, Weather, CityGrain, CityResource, CityCollection, CityRelations, CityDistance, CityList, CityNearbyCoordinates } from './types.js';
 import { ParseAPIError } from './errors.js';
-export { ParseAPIError, type LookupConflict24 } from './errors.js';
+export { ParseAPIError, type LookupConflict24, type LookupConflict25 } from './errors.js';
 import type { Preflight, PreflightTask } from './preflight.js';
 import type { AgentTask, AgentTaskInput, AgentTaskLookupInput, AgentTaskResult } from './task.js';
 
@@ -12,7 +12,7 @@ export * from './emoji-catalog.js';
 export * from './preflight.js';
 export * from './task.js';
 
-const VERSION = '1.17.0';
+const VERSION = '1.18.0';
 const DEFAULT_BASE_URL = 'https://api.parseapi.com';
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_RETRIES = 2;
@@ -98,9 +98,9 @@ export type CompanySearchOptions = {
 	identifier?: string;
 	/** ISO2 country filter. */
 	country?: string;
-	/** Exact four-digit SIC code string, preserving leading zeros. Requires industry_type. */
+	/** Exact four-digit SIC code string, preserving leading zeros. */
 	industry?: string;
-	/** Industry namespace; currently sic. Requires industry. */
+	/** Optional compatibility field. Supply sic only with industry. */
 	industry_type?: string;
 	/** Exchange filter for ticker searches. */
 	exchange?: string;
@@ -299,7 +299,7 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 	validateRetries(configuredRetries);
 	const doFetch = options.fetch ?? fetch;
 	const lookupFields: Record<string, string | undefined> = {
-		'/useragent': 'ua', '/email/verify': 'email', '/emoji/parse': 'text', '/emoji/convert': 'text',
+		'/language/detect': 'text', '/useragent': 'ua', '/email/verify': 'email', '/emoji/parse': 'text', '/emoji/convert': 'text',
 	};
 
 	async function request<T>(path: string, query?: Query, headers?: Record<string, string>, controls: RequestOptions & LanguageOption & DeepOption = {}, json?: unknown): Promise<T> {
@@ -462,6 +462,7 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 		continent: Object.assign(
 			(code: string, opts?: ContinentOptions): Promise<Continent> => request(`/continent/${enc(code)}`, undefined, undefined, opts),
 			{
+				list: (opts?: RequestOptions): Promise<Record<string, unknown>> => request(`/continent`, undefined, undefined, opts),
 				countries: (code: string, opts?: ContinentCountriesOptions): Promise<ContinentCountries> => request(`/continent/${enc(code)}/countries`, undefined, undefined, opts),
 			}
 		),
@@ -469,6 +470,7 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 		country: Object.assign(
 			(code: string, opts?: CountryOptions): Promise<Country> => request(`/country/${enc(code)}`, undefined, undefined, opts),
 			{
+				list: (opts?: RequestOptions): Promise<Record<string, unknown>> => request(`/country`, undefined, undefined, opts),
 				states: (code: string, opts?: CountryStatesOptions): Promise<CountryStates> => request(`/country/${enc(code)}/states`, undefined, undefined, opts),
 			}
 		),
@@ -508,9 +510,9 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 					...cityScopeQuery(opts), ...cityCollectionQuery(opts), limit: opts?.limit,
 				}, undefined, opts),
 				nearest: ((lat: number, lon: number, opts?: CityNearestOptions): Promise<CityNearest> => request('/city', { lat, lon, ...cityScopeQuery(opts) }, undefined, opts)) as CityNearestCall,
-				nearby: ((name: string | { id: string }, opts?: CityNearbyOptions): Promise<CityNearby | CityNearby24> =>
+				nearby: ((name: string | { id: string } | { city: string }, opts?: CityNearbyOptions): Promise<CityNearby> =>
 					typeof name === 'object'
-						? request(`/city/id/${enc(name.id)}/nearby`, { radius: opts?.radius, unit: opts?.unit, limit: opts?.limit, type: opts?.type, level: opts?.level, ...cityCollectionQuery(opts) }, undefined, opts)
+						? request(`/city/id/${enc('city' in name ? name.city : name.id)}/nearby`, { radius: opts?.radius, unit: opts?.unit, limit: opts?.limit, type: opts?.type, level: opts?.level, ...cityCollectionQuery(opts) }, undefined, opts)
 						: request(`/city/${enc(name)}/nearby`, {
 						radius: opts?.radius, unit: opts?.unit, ...cityScopeQuery(opts), ...cityCollectionQuery(opts),
 						aliases: opts?.aliases ? 'true' : undefined, ambiguity: opts?.ambiguity, limit: opts?.limit }, undefined, opts)) as CityNearbyCall,
@@ -555,6 +557,9 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 		company: Object.assign(
 			nationalCompany,
 			{
+				domain: (domain: string, opts?: RequestOptions): Promise<CompanyProfile> => request(`/company/domain/${enc(domain)}`, undefined, undefined, opts),
+				ticker: (ticker: string, opts?: RequestOptions & { exchange?: string }): Promise<CompanyProfile> => request(`/company/ticker/${enc(ticker)}`, { exchange: opts?.exchange }, undefined, opts),
+				cik: (cik: string, opts?: RequestOptions): Promise<CompanyProfile> => request(`/company/cik/${enc(cik)}`, undefined, undefined, opts),
 				/** Look up a stable directory ID. Requested deep belongs to this profile. */
 				get: getCompany,
 				id: getCompany,
@@ -622,7 +627,14 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 		/** Compatibility name for industry. */
 		naics: industry,
 
-		language: (code: string, opts?: LanguageOptions): Promise<Language> => request(`/language/${enc(code)}`, undefined, undefined, opts),
+		language: Object.assign(
+			(code: string, opts?: LanguageOptions): Promise<Language> => request(`/language/${enc(code)}`, undefined, undefined, opts),
+			{
+				detect: (text: string, opts?: RequestOptions): Promise<Record<string, unknown>> => request(`/language/detect`, { text: text }, undefined, opts),
+			}
+		),
+		account: (opts?: RequestOptions): Promise<Record<string, unknown>> => request(`/account`, undefined, undefined, opts),
+
 
 		name: (name: string, opts?: NameOptions): Promise<Name> => request(`/name/${enc(name)}`, { country: opts?.country, name_locale: opts?.name_locale }, undefined, opts),
 
@@ -658,6 +670,12 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 			(country: string, opts?: HolidayOptions): Promise<HolidayYear> =>
 				request(`/holiday/${enc(country)}`, { year: opts?.year }, undefined, opts),
 			{
+				calendar: (country: string, year: number, opts?: RequestOptions & { region?: string }): Promise<Record<string, unknown>> => request(`/holiday/${enc(country)}/calendar`, { year: year, region: opts?.region }, undefined, opts),
+				range: (country: string, fromDate: string, toDate: string, opts?: RequestOptions & { region?: string }): Promise<Record<string, unknown>> => request(`/holiday/${enc(country)}/range`, { from: fromDate, to: toDate, region: opts?.region }, undefined, opts),
+				workdays: (country: string, fromDate: string, toDate: string, weekend: string, opts?: RequestOptions & { region?: string }): Promise<Record<string, unknown>> => request(`/holiday/${enc(country)}/workdays`, { from: fromDate, to: toDate, weekend: weekend, region: opts?.region }, undefined, opts),
+				businessDate: (country: string, startDate: string, businessDays: number, weekend: string, opts?: RequestOptions & { region?: string }): Promise<Record<string, unknown>> => request(`/holiday/${enc(country)}/business-date`, { start_date: startDate, business_days: businessDays, weekend: weekend, region: opts?.region }, undefined, opts),
+				month: (country: string, month: string, opts?: HolidayDateOptions): Promise<HolidayYear> =>
+					request(`/holiday/${enc(country)}/${enc(month)}`, undefined, undefined, opts),
 				date: (country: string, date: string, opts?: HolidayDateOptions): Promise<HolidayDate> =>
 					request(`/holiday/${enc(country)}/${enc(date)}`, undefined, undefined, opts),
 			}
@@ -807,7 +825,7 @@ export interface CityNearestCall { (lat: number, lon: number, opts?: CityNearest
 export interface CitySearchCall { (query: string, opts?: CitySearchOptions): Promise<CitySearch>; }
 export interface CityNearbyCall {
 	(name: string, opts?: CityNearbyOptions): Promise<CityNearby>;
-	(city: { id: string }, opts?: Pick<CityNearbyOptions, 'radius' | 'unit' | 'limit' | 'type' | 'level' | 'sort' | keyof CityCollectionFilters | keyof CityPagingOptions | keyof LanguageOption | keyof RequestOptions>): Promise<CityNearby24>;
+	(city: { id: string } | { city: string }, opts?: Pick<CityNearbyOptions, 'radius' | 'unit' | 'limit' | 'type' | 'level' | 'sort' | keyof CityCollectionFilters | keyof CityPagingOptions | keyof LanguageOption | keyof RequestOptions>): Promise<CityNearby>;
 }
 
 

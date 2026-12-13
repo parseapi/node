@@ -1,4 +1,4 @@
-/** API 2.2 response types. Optional requested detail lives at its natural resource home. */
+/** API 2.5 response types. Optional requested detail lives at its natural resource home. */
 
 /** Optional requested detail fields are nullable and live on the resource. */
 export type Deep<T> = Partial<{ [K in keyof T]: T[K] | null }>;
@@ -113,6 +113,7 @@ export interface Country extends Omit<Deep<CountryDeep>, 'blocs' | 'borders' | '
 }
 
 export interface CountryCapital {
+	city: string | null;
  name: string | null;
  latitude: number | null;
  longitude: number | null;
@@ -135,6 +136,7 @@ export interface CountryStates {
 }
 
 export interface StateCapital {
+	city: string | null;
 	name: string | null;
 	latitude: number | null;
 	longitude: number | null;
@@ -279,17 +281,20 @@ export interface PostalMetro {
 	share_percent?: number | null;
 }
 
-/** A supported Australian postcode suburb choice, independent of the scalar city. */
+/** A supported postal locality choice, independent of the scalar city. */
 export interface PostalLocality {
-	city: string;
+	city: string | null;
+	city_name: string;
 	state: string;
 	state_name: string;
 }
 
-export interface Postal extends Omit<Deep<PostalDeep>, 'city' | 'city_local' | 'country' | 'country_name' | 'county' | 'county_name' | 'county_name_local' | 'latitude' | 'localities' | 'longitude' | 'postal' | 'state' | 'state_name' | 'state_name_local' | 'tax' | 'tax_rate' | 'tax_rate_city' | 'tax_rate_county' | 'tax_rate_special' | 'tax_rate_state' | 'timezone' | 'type'> {
+export interface Postal extends Omit<Deep<PostalDeep>, 'city' | 'city_name' | 'city_name_local' | 'country' | 'country_name' | 'county' | 'county_name' | 'county_name_local' | 'latitude' | 'localities' | 'longitude' | 'postal' | 'state' | 'state_name' | 'state_name_local' | 'tax' | 'tax_rate' | 'tax_rate_city' | 'tax_rate_county' | 'tax_rate_special' | 'tax_rate_state' | 'timezone' | 'type'> {
+	map?: string | null;
 	postal: string;
 	city: string | null;
-	city_local: string | null;
+	city_name: string | null;
+	city_name_local: string | null;
 	/** Null/missing is unknown. An empty list has no eligible choices. One choice does not imply city. */
 	localities?: PostalLocality[] | null;
 	county: string | null;
@@ -310,8 +315,10 @@ export interface Postal extends Omit<Deep<PostalDeep>, 'city' | 'city_local' | '
 }
 
 export interface PostalNearbyItem extends Omit<Deep<PostalMetrosDeep>, 'city' | 'country' | 'distance' | 'distance_mi' | 'postal' | 'state'> {
+	map?: string | null;
 	postal: string;
 	city: string | null;
+	city_name: string | null;
 	state: string | null;
 	country: string;
 	distance: number;
@@ -331,6 +338,7 @@ export interface PostalNearby extends Omit<Deep<PostalMetrosDeep>, 'country' | '
 export interface PostalDistanceEnd extends Omit<Deep<PostalMetrosDeep>, 'city' | 'postal'> {
 	postal: string;
 	city: string | null;
+	city_name: string | null;
 
 }
 
@@ -531,6 +539,8 @@ export interface Mx {
 }
 
 export interface UseragentDeviceDeep {
+	brand_icon?: string | null;
+	icon?: string | null;
 	type: string | null;
 	brand: string | null;
 	model: string | null;
@@ -539,6 +549,7 @@ export interface UseragentDeviceDeep {
 }
 
 export interface UseragentOsDeep {
+	icon?: string | null;
 	name: string | null;
 	version: string | null;
 	platform: string | null;
@@ -550,6 +561,7 @@ export interface UseragentBrowserBrand {
 }
 
 export interface UseragentBrowserDeep {
+	icon?: string | null;
 	name: string | null;
 	version: string | null;
 	type: string | null;
@@ -557,6 +569,7 @@ export interface UseragentBrowserDeep {
 }
 
 export interface UseragentEngineDeep {
+	icon?: string | null;
 	name: string | null;
 	version: string | null;
 }
@@ -675,8 +688,8 @@ export type Time24 = TimeDatetimeFields<Omit<TimeFields, 'to' | 'targets' | 'loc
 	/** Converted clocks in request order, or null when the source timezone is unresolved. */
 	to?: TimeDatetimeFields<TimezoneConversionTarget>[] | null;
 	location?:
-		| ({ status: 'resolved' } & Pick<TimeLocationCandidate, 'id' | 'name' | 'country' | 'state' | 'latitude' | 'longitude'>)
-		| { status: 'ambiguous' | 'not_found'; input: TimeLocationInput; candidates: TimeLocationCandidate[]; truncated: boolean };
+		| ({ status: 'resolved' } & Pick<TimeLocationCandidate24, 'id' | 'name' | 'country' | 'state' | 'latitude' | 'longitude'>)
+		| { status: 'ambiguous' | 'not_found'; input: TimeLocationInput; candidates: TimeLocationCandidate24[]; truncated: boolean };
 };
 
 /** HTTP 2.4 evaluates the whole list at one instant and always returns zone records. */
@@ -795,7 +808,7 @@ export interface PointElectoral {
 }
 
 export interface PointDeep {
-	city: PointCity | null;
+	nearest: PointCity | null;
 	/** Missing on older responses; null when no supported electoral district is known. */
 	electoral?: PointElectoral | null;
 	elevation: number | null;
@@ -1031,6 +1044,7 @@ export interface EmojiUnresolved extends EmojiPosition { emoji?: string; shortco
 
 
 export interface Address {
+	city_name: string | null;
 	electoral?: PointElectoral | null;
 	address: string | null;
 	valid: boolean;
@@ -1052,6 +1066,7 @@ export interface Address {
 }
 
 export interface AddressSuggestion {
+	city_name: string | null;
 	address: string;
 	number: string | null;
 	street: string | null;
@@ -1066,7 +1081,7 @@ export interface AddressSuggestion {
 export interface AddressSearch {
 	q: string;
 	postal?: string | null;
-	city?: string | null;
+	city_name?: string | null;
 	state?: string | null;
 	country?: string | null;
 	addresses: AddressSuggestion[];
@@ -1114,7 +1129,7 @@ export interface CompanyProfileListing {
 	exchange: string;
 	symbol: string;
 }
-export interface CompanyProfileAddress {
+export interface CompanyProfileAddress24 {
 	type: string;
 	street: string | null;
 	city: string | null;
@@ -1218,7 +1233,7 @@ export interface CompanyProfileDeep {
 	websites?: CompanyProfileWebsite[] | null;
 	identifiers?: CompanyProfileIdentifier[] | null;
 	incorporated?: string | null;
-	addresses?: CompanyProfileAddress[] | null;
+	addresses?: CompanyProfileAddress24[] | null;
 	industries?: CompanyProfileIndustry[] | null;
 	parent?: string | null;
 	description?: string | null;
@@ -1240,7 +1255,7 @@ interface CompanyProfileFields extends Omit<Deep<CompanyProfileDeep>, 'address' 
 	country: string | null;
 	website: string | null;
 	listings: CompanyProfileListing[] | null;
-	address: CompanyProfileAddress | null;
+	address: CompanyProfileAddress24 | null;
 
 }
 /** Why a candidate matched. Field/type/authority/exchange values remain extensible strings. */
@@ -1430,7 +1445,7 @@ export interface CountyDeep {
 	land_area: number | null;
 	/** Water area in km2. Null when the source publishes total only. */
 	water_area: number | null;
-	seat: string | null;
+	seat: { city: string | null; name: string } | null;
 	/** Median annual property tax payable on owner-occupied homes in this statistical area. Null when unsupported, missing or censored. */
 	property_tax?: PropertyTax | null;
 }
@@ -1486,6 +1501,7 @@ export interface PhoneDeep {
 }
 
 export interface CarrierDeep {
+	city_name: string | null;
 	/** Issuing rate-center city. */
 	city: string | null;
 	state: string | null;
@@ -1627,7 +1643,7 @@ export interface PointCity {
 	longitude: number | null;
 	distance: number;
 	distance_mi: number;
-	id: string;
+	city: string;
 }
 
 export interface WeatherCurrentDeep {
@@ -1662,7 +1678,7 @@ export interface PropertyTax {
 }
 
 export interface TimeLocationInput { type: string; value: string; }
-export interface TimeLocationCandidate {
+export interface TimeLocationCandidate24 {
 	id?: string | null;
 	name?: string | null;
 	country?: string | null;
@@ -1672,6 +1688,7 @@ export interface TimeLocationCandidate {
 	longitude?: number | null;
 }
 /** Matched place on success, or resolution choices when no clock is available. */
+export type TimeLocationCandidate = Omit<TimeLocationCandidate24, 'id'> & { city?: string };
 export interface TimeLocation extends TimeLocationCandidate {
 	input?: TimeLocationInput;
 	status?: string;
@@ -1845,21 +1862,33 @@ export type StateDistrictDeep = StateCountyDeep;
 export type StateDistricts = StateCounties;
 
 /** Responses returned by the current SDK. */
-export type Ip = Ip24;
-export type City = City24;
-export type CityParent = CityParent24;
-export type CityNearest = CityNearest24;
-export type CitySearch = CitySearch24;
-export type CityNearby = CityNearby24;
-export type CityNearbyCoordinates = CityNearbyCoordinates24;
-export type CityList = CityList24;
+export type Ip25 = Ip24 & { map?: string | null; city_name?: string | null };
+export type CityParent25 = Omit<CityParent24, 'id'> & { city: CityParent24['id'] };
+export type City25 = Omit<City24, 'id' | 'parent'> & { city: City24['id']; map?: string | null; parent: CityParent25 | null };
+export type Ip = Ip25;
+export type City = City25;
+export type CityParent = CityParent25;
+export type CityNearest = City25 & Pick<CityNearest24, 'distance' | 'distance_mi'>;
+export type CitySearch = Omit<CitySearch24, 'cities'> & { cities: City25[] };
+export type CityNearby = Omit<CityNearby24, 'nearby'> & { city_name: string | null; nearby: CityNearest[] };
+export type CityNearbyCoordinates = Omit<CityNearbyCoordinates24, 'nearby'> & { nearby: CityNearest[] };
+export type CityList = Omit<CityList24, 'cities'> & { cities: City25[] };
 export type CityDistance = CityDistance24;
-export type CityRelations = CityRelations24;
-export type CompanyProfile = CompanyProfile24;
-export type CompanySearch = CompanySearch24;
+export type CityRelations = Omit<CityRelations24, 'cities' | 'city_id' | 'parent_id'> & { city: string; parent?: { city: string } | null; cities: City25[] };
+export type CompanyProfileAddress = CompanyProfileAddress24 & { city_name: string | null };
+export type CompanyProfile = Omit<CompanyProfile24, 'id' | 'parent' | 'address' | 'addresses'> & {
+	company: string;
+	address: CompanyProfileAddress | null;
+	addresses?: CompanyProfileAddress[] | null;
+	parent?: { company: string } | null;
+};
+export type CompanySearch = { companies: CompanyCandidate[]; next: string | null };
 export type Hlr = Hlr24;
 export type Domain = Domain24;
-export type Time = Time24;
+export type Time = Omit<Time24, 'location'> & {
+	location?: ({ status: 'resolved' } & Omit<TimeLocationCandidate, 'timezone'>)
+		| { status: 'ambiguous' | 'not_found'; input: TimeLocationInput; candidates: TimeLocationCandidate[]; truncated: boolean };
+};
 export type TimeZones = TimeZones24;
 export type HolidayDate = HolidayDate24;
 export type Emoji = Emoji24;
@@ -1868,4 +1897,4 @@ export type EmojiBrowse = EmojiBrowse24;
 export type EmojiParse = EmojiParse24;
 export type IndustrySearch = IndustrySearch24;
 export type Useragent = Useragent24;
-export type Timezone = Time24;
+export type Timezone = Time;

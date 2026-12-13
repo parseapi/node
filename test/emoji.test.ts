@@ -36,7 +36,7 @@ it('posts raw text privately and preserves complete sequence metadata, counts an
 		expect(Object.fromEntries(url.searchParams)).toEqual({ text, lang: 'fr' });
 		expect(init?.method ?? 'GET').toBe('GET');
 		expect(init?.body).toBeUndefined();
-		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.4.0');
+		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.5.0');
 		expect(init?.redirect).toBe('manual');
 		return new Response(JSON.stringify(payload));
 	});

@@ -17,9 +17,11 @@ async function main() {
 	let cardRequests = 0;
   const parse = parseAPI('fixture', { fetch: async (_input, init) => {
     const headers = new Headers(init?.headers);
-    if (headers.get('X-API-Version') !== '2.4.0') throw new Error('Packaged SDK must pin API 2.4.0');
+    if (headers.get('X-API-Version') !== '2.5.0') throw new Error('Packaged SDK must pin API 2.5.0');
     if (headers.has('Parse-Version')) throw new Error('Packaged SDK must send only the canonical API version header');
     if (headers.get('X-API-Key') !== 'fixture') throw new Error('Packaged SDK must preserve credentials');
+    if (String(_input).includes('/postal/1011AB?country=NL')) return new Response(JSON.stringify({postal:'1011AB',city:'city_9zs9vgmwsdqp',city_name:'Amsterdam',city_name_local:null,map:'https://api.parseapi.com/map/city/9zs9vgmwsdqp.svg'}));
+    if (String(_input).endsWith('/city/city_9zs9vgmwsdqp')) return new Response(JSON.stringify({city:'city_9zs9vgmwsdqp',name:'Amsterdam'}));
     if (String(_input).endsWith('/agent/preflight')) {
       if (init?.method !== 'POST' || headers.get('Content-Type') !== 'application/json') throw new Error('Preflight must use JSON POST');
       const task = JSON.parse(String(init?.body));
@@ -46,7 +48,7 @@ async function main() {
       if (url.searchParams.get('path') !== '0,0|0,2' || url.searchParams.get('samples') !== '3') throw new Error('Elevation path/sample mapping differs');
       return new Response(JSON.stringify({ points: [{ latitude: 0, longitude: 0, elevation: 0, elevation_ft: 0, resolution: 460 }, { latitude: 0, longitude: 1, elevation: null, elevation_ft: null, resolution: null }, { latitude: 0, longitude: 2, elevation: -20, elevation_ft: -66, resolution: 460 }] }));
     }
-    const directoryProfile = { id: 'co_222222222222', name: 'Acme', country: 'US', website: null, listings: [], address: null, description: null, logo: null, social_profiles: [], founded: 1998, employees: { count: 0, as_of: '2025-12-31', scope: 'consolidated_group', method: 'future_method' } };
+    const directoryProfile = { company: 'co_222222222222', name: 'Acme', country: 'US', website: null, listings: [], address: null, description: null, logo: null, social_profiles: [], founded: 1998, employees: { count: 0, as_of: '2025-12-31', scope: 'consolidated_group', method: 'future_method' } };
     if (url.pathname.startsWith('/company/id/')) return new Response(JSON.stringify(directoryProfile));
     if (url.pathname === '/company') {
       if (url.searchParams.has('industry')) {
@@ -60,6 +62,9 @@ async function main() {
     return new Response('{"country":"US"}');
   } });
   await parse.country('US');
+  const postcode = await parse.postal('1011AB', {country:'NL'});
+  if (!postcode.city || postcode.city_name !== 'Amsterdam' || !postcode.map) throw new Error('Packed Postal relation differs');
+  if ((await parse.city(postcode.city)).city !== postcode.city) throw new Error('Packed City lookup differs');
   const core: Card = await parse.card('51');
   if (core.brand !== 'mastercard' || !core.logo.endsWith('/mastercard.svg') || Object.hasOwn(core, 'deep')) throw new Error('Packed Card core differs');
   const card: Card = await parse.card('00 1234-56', {deep:true});
@@ -120,7 +125,7 @@ async function main() {
   const employees: CompanyProfileEmployees | null | undefined = directory?.employees;
   if (employees?.count !== 0 || employees.as_of !== '2025-12-31' || employees.scope !== 'consolidated_group' || employees.method !== 'future_method') throw new Error('Packed directory employees must preserve zero, date, scope, future method and false');
   const candidates = await parse.company.search({ query: 'Acme', deep: true, signal: new AbortController().signal });
-  if (candidates.companies[0]?.id !== directory.id || candidates.next !== null) throw new Error('Packed directory search differs');
+  if (candidates.companies[0]?.company !== directory.company || candidates.next !== null) throw new Error('Packed directory search differs');
   if (JSON.stringify(candidates.companies[0]?.employees) !== JSON.stringify(employees)) throw new Error('Packed search employees differ from ID output');
   await parse.company.search({ country: 'US' });
   const discovered = await parse.company.search({country:'US',industry:'0700',industry_type:'sic',limit:2,cursor:'opaque+/=',deep:true});

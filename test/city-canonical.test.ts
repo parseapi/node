@@ -2,7 +2,7 @@ import { expect, expectTypeOf, it } from 'vitest';
 import { parseAPI, type City, type CityResource, type CitySearch, type CityCollection, type CityDistance, type CityRelations, type CityOptions, type CityNearest, type CityNearestOptions } from '../src/index.js';
 
 it('preserves default City facts, nulls, zero values and typed methods', async () => {
- const core:City={id:'city_7aj899nvwyku',name:'Vienna',name_local:'Wien',name_romanized:null,romanization_language:null,level:'municipality',parent:null,type:'city',state:'9',state_name:'Vienna',county:null,county_name:null,country:'AT',country_name:'Austria',latitude:48.2082,longitude:16.3738,timezone:'Europe/Vienna',population:0};
+ const core:City={city:'city_7aj899nvwyku',name:'Vienna',name_local:'Wien',name_romanized:null,romanization_language:null,level:'municipality',parent:null,type:'city',state:'9',state_name:'Vienna',county:null,county_name:null,country:'AT',country_name:'Austria',latitude:48.2082,longitude:16.3738,timezone:'Europe/Vienna',population:0};
  const calls:URL[]=[];
  const parse=parseAPI('fixture',{fetch:async input=>{const url=new URL(String(input));calls.push(url);return Response.json(url.searchParams.has('lat')?{...core,distance:0,distance_mi:0}:core);}});
  const result=await parse.city.id('city_7aj899nvwyku',{deep:true});
@@ -23,7 +23,7 @@ it('forwards collection bounds, timezone sets, signed sorts and opaque cursors w
 });
 
 it('retains partial relationship context and forwards cursor through all reviewed traversal calls',async()=>{
-  const calls:URL[]=[];const body:CityRelations={cities:[],next:null,city_id:'city_7aj899nvwyku',relationship:'children',coverage:'partial'};
+  const calls:URL[]=[];const body:CityRelations={cities:[],next:null,city:'city_7aj899nvwyku',relationship:'children',coverage:'partial'};
   const parse=parseAPI('fixture',{fetch:async input=>{calls.push(new URL(String(input)));return new Response(JSON.stringify(body));}});
   expect(await parse.city.children('city_7aj899nvwyku',{cursor:'opaque+/=',limit:2,hierarchy:true,deep:true,lang:'de'})).toEqual(body);
   await parse.city.ancestors('city_7aj899nvwyku',{});await parse.city.siblings('city_7aj899nvwyku',{limit:2});

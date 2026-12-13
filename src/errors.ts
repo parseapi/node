@@ -8,6 +8,10 @@ export type LookupConflict24 =
 	| { code: 'ambiguous_county'; matches: { country: string; state: string | null; county: string; name: string }[] }
 	| { code: 'ambiguous_emoji'; matches: { emoji: string; name: string }[] };
 
+export type LookupConflict25 = Exclude<LookupConflict24, { code: 'ambiguous_city' | 'ambiguous_company' }>
+	| { code: 'ambiguous_company'; matches: { company: string; name: string }[] }
+	| { code: 'ambiguous_city'; matches: (Omit<CityAmbiguityCandidate24, 'id'> & { city: string })[] };
+
 /** Every non-2xx response from the API. Branch on `code`, never on `message`. */
 export class ParseAPIError extends Error {
 	/** HTTP status */
@@ -22,12 +26,12 @@ export class ParseAPIError extends Error {
 	readonly retryAfter: string | null;
 
 	declare candidates?: CityAmbiguityCandidate[];
-	declare matches?: LookupConflict24['matches'];
+	declare matches?: LookupConflict25['matches'];
 	/** Country codes that can qualify a 2.4 ambiguous Postal lookup. */
 	declare countries?: string[];
 
 	/** After this check, code narrows matches to the corresponding resource type. */
-	hasMatches(): this is this & LookupConflict24 {
+	hasMatches(): this is this & LookupConflict25 {
 		return this.status === 409 && this.matches !== undefined;
 	}
 
@@ -71,14 +75,18 @@ function cityErrorCandidates(input: unknown): CityAmbiguityCandidate[] | undefin
 	});
 }
 
-function lookupMatches(code: string, rows: unknown[]): LookupConflict24['matches'] | undefined {
+function lookupMatches(code: string, rows: unknown[]): LookupConflict25['matches'] | undefined {
 	if (code === 'ambiguous_city') {
-		return cityErrorCandidates(rows)?.map(({ object: _object, ...city }) => city);
+		const normalized = rows.map(row => row && typeof row === 'object' && 'city' in row ? { ...row, id: row.city } : row);
+		return cityErrorCandidates(normalized)?.map(({ object: _object, id: city, ...fields }) => ({ city, ...fields }));
 	}
 	const records = rows.filter((row): row is Record<string, unknown> => typeof row === 'object' && row !== null);
 	switch (code) {
 		case 'ambiguous_company':
-			return records.slice(0, 2).flatMap(({ id, name }) => typeof id === 'string' && typeof name === 'string' ? [{ id, name }] : []);
+			return records.slice(0, 2).flatMap(row => {
+				const company = 'company' in row ? row.company : row.id;
+				return typeof company === 'string' && typeof row.name === 'string' ? [{ company, name: row.name }] : [];
+			});
 		case 'ambiguous_state':
 			return records.flatMap(({ country, state, name, type }) =>
 				typeof country === 'string' && typeof state === 'string' && typeof name === 'string' && (type === null || typeof type === 'string')

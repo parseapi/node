@@ -57,13 +57,13 @@ await expectOk('district', parse.district('37081'), (r) => (r.name?.includes('Gu
 	let cityId = null;
 	await expectOk('city', parse.city('charlotte', { country: 'US' }), (r) => {
 		if (r.name !== 'Charlotte') return 'wrong city';
-		if (typeof r.id !== 'string' || !r.id.startsWith('city_')) return 'missing id';
-		cityId = r.id;
+		if (typeof r.city !== 'string' || !r.city.startsWith('city_')) return 'missing id';
+		cityId = r.city;
 		return null;
 	});
 	if (cityId) {
 		await expectOk('city.id', parse.city.id(cityId), (r) =>
-			r.id === cityId && r.name === 'Charlotte' ? null : 'id mismatch'
+			r.city === cityId && r.name === 'Charlotte' ? null : 'id mismatch'
 		);
 	} else {
 		check('city.id', false, 'skipped, no id from city');

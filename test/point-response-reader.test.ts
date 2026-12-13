@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { parseAPI, type PointDeep } from '../src/index.js';
 
 it('exposes Point terrain and electoral values, retaining zeros, nulls and leading zeros', async () => {
-  const older: PointDeep = { city: null, elevation: null, elevation_ft: null, resolution: null };
+  const older: PointDeep = { nearest: null, elevation: null, elevation_ft: null, resolution: null };
   expect(older.electoral).toBeUndefined();
   const bodies = [{ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 0 },
     { latitude: 0, longitude: 0, elevation: null, electoral: null },

@@ -27,6 +27,6 @@ it('keeps additions optional for existing typed consumers and the area type open
 	expectTypeOf<PostalNearbyItem['metros']>().toEqualTypeOf<PostalMetro[] | null | undefined>();
 	expectTypeOf<PostalDistanceEnd['metros']>().toEqualTypeOf<PostalMetro[] | null | undefined>();
 	expectTypeOf<PostalMetro['type']>().toEqualTypeOf<string>();
-	const oldEnd: PostalDistanceEnd = { postal: '12345', city: null };
+	const oldEnd: PostalDistanceEnd = { postal: '12345', city: null, city_name: null };
 	expect(oldEnd?.metros).toBeUndefined();
 });

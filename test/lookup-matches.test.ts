@@ -23,14 +23,16 @@ describe('2.4 exact lookup conflicts', () => {
 	] as const)('exposes only the identity for %s', (code, row) => {
 		const error = ParseAPIError.fromResponse(409, { code, matches: [{ ...row, private: 'discard' }], request_id: 'test' });
 		expect(error.hasMatches()).toBe(true);
-		expect(error.matches).toEqual([row]);
+		const expected = code === 'ambiguous_city' ? { city: portland.id, name: portland.name, state: portland.state }
+			: code === 'ambiguous_company' ? { company: 'co_4qjm36kuqrnn', name: 'TEEKAY CORP LTD' } : row;
+		expect(error.matches).toEqual([expected]);
 		expect(error).not.toHaveProperty('candidates');
 		expect(error.requestId).toBe('test');
 		if (error.hasMatches() && error.code === 'ambiguous_emoji') {
 			for (const match of error.matches) expectTypeOf(match.emoji).toEqualTypeOf<string>();
 		}
 		if (error.hasMatches() && error.code === 'ambiguous_city') {
-			for (const city of error.matches) expectTypeOf(city.id).toEqualTypeOf<string>();
+			for (const city of error.matches) expectTypeOf(city.city).toEqualTypeOf<string>();
 		}
 	});
 	it('keeps earlier City callers and other errors on their own contracts', () => {

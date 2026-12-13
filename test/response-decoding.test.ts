@@ -8,7 +8,8 @@ it('describes removed metadata and compact candidates as optional', () => {
   expectTypeOf<EmojiMetadata['source_version']>().toEqualTypeOf<string | undefined>();
   expectTypeOf<CompanyProfileEmployees['method']>().toEqualTypeOf<string | undefined>();
   expectTypeOf<CompanyProfileEmployees['approximate']>().toEqualTypeOf<boolean | undefined>();
-  expectTypeOf<TimeLocationCandidate['id']>().toEqualTypeOf<string | null | undefined>();
+  expectTypeOf<TimeLocationCandidate['city']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<TimeLocationCandidate>().not.toHaveProperty('id');
 });
 
 it('uses ordinary requests, preserves retries and cancellation', async () => {
@@ -18,7 +19,7 @@ it('uses ordinary requests, preserves retries and cancellation', async () => {
     return calls.length === 1 ? new Response('{"code":"unavailable"}', { status: 503, headers: { 'Retry-After': '0' } }) : new Response('{"timezones":[]}');
   } });
   await parse.time.zones(); expect(calls).toHaveLength(2);
-  for (const headers of calls) { expect(headers.get('Parse-Response')).toBeNull(); expect(headers.get('X-API-Version')).toBe('2.4.0'); }
+  for (const headers of calls) { expect(headers.get('Parse-Response')).toBeNull(); expect(headers.get('X-API-Version')).toBe('2.5.0'); }
   const fetch = vi.fn(); const signal = AbortSignal.abort(new Error('cancelled'));
   await expect(parseAPI('fixture', { fetch }).time.zones(undefined, { signal })).rejects.toThrow('cancelled');
   expect(fetch).not.toHaveBeenCalled();

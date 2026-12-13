@@ -8,7 +8,7 @@ it('uses a numeric IP ASN in 2.4 and retains the string reference on pinned IP c
     expectTypeOf<Ip['asn']>().toEqualTypeOf<number | null>();
     const ip: Ip24 = { ip: '1.1.1.1', country: 'AU', country_name: 'Australia', continent: 'OC', asn: 13335, asn_name: 'Cloudflare, Inc.' };
     const client = parseAPI('fixture', { fetch: async (input, init) => {
-        expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.4.0');
+        expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.5.0');
         expect(new URL(String(input)).pathname).toBe('/asn/13335');
         return Response.json({ asn: 13335, name: 'Cloudflare, Inc.', country: 'US', country_name: 'United States' });
     } });

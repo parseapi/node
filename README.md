@@ -3,10 +3,10 @@
 Official ParseAPI client for Node and TypeScript.
 
 ```bash
-npm install @parseapi/sdk@api24
+npm install @parseapi/sdk@1.18.0
 ```
 
-Version 1.17.0 selects HTTP API 2.4.0. Earlier releases keep their existing API version. Review the response and method changes before upgrading.
+Version 1.18.0 selects HTTP API 2.5.0. Existing installations keep their version.
 
 ```ts
 import { parseAPI } from '@parseapi/sdk';
@@ -16,6 +16,16 @@ const country = await parse.country('US');
 ```
 
 Get a key at [parseapi.com](https://parseapi.com). The client also reads `PARSEAPI_KEY` from the environment.
+
+## Follow an IP to its city
+
+In HTTP 2.5.0, an IP result with city detail includes `city_name` for display and `city` for lookup. Pass a non-null `city` directly to the City lookup. The City response returns the same key in `city` and the display name in `name`. When only the name is known, `city` is null. Free keyed IP lookups omit both fields. HTTP 2.4.0 callers continue to receive the IP label in `city` and the City key in `id`.
+
+In 2.5, Address, Carrier and company addresses also use `city_name` for display and `city` for lookup. Carrier describes the number’s rate center. A null key means there is no verified link. Point uses `nearest.city`, Time uses `location.city`, and capitals and county seats use `capital.city` and `seat.city`. City lists use `city` and `parent.city`. Company profiles, search results and lookup choices use `company`. Follow `parent.company` for the parent profile. Earlier clients keep their existing fields.
+
+On an ambiguous lookup, use the selected match’s `city` or `company` to fetch the full record.
+
+Postal 2.5 uses the same City key. For example, `/postal/1011AB?country=NL` returns `city: "city_9zs9vgmwsdqp"` and `city_name: "Amsterdam"`. Display `city_name` or its native form, `city_name_local`. A null key means the locality has no verified City link. Nearby results, distance endpoints and individual choices on shared postcodes also use `city` and `city_name`. In 2.4, Postal uses `city` for the label and `city_local` for its native form.
 
 ## Card upgrade note for 1.13.4
 
@@ -29,7 +39,7 @@ The legacy `bin()` method and `Bin`/`BinOptions` types are removed. Use `card(pr
 
 State and County use `iso_code` for the full ISO 3166-2 code of the exact returned place, including County items in State lists. A null means unassigned or unknown. National `state` and `county` identifiers are unchanged. Update State readers from `iso_subdivision` to `iso_code`. Responses keep the server's keys without adding legacy duplicates.
 
-This SDK sends `X-API-Version: 2.4.0` on lookups and retries. Existing installations keep the version their installed SDK selects.
+This SDK sends `X-API-Version: 2.5.0` on lookups and retries. Existing installations keep the version their installed SDK selects.
 
 Use `level` to filter cities, `datetime` to select a time, and `to` for one or more destination zones. City returns `next` automatically. The timezone catalog returns `zones` on every lookup. Earlier SDK spellings remain accepted for compatibility.
 
@@ -151,7 +161,7 @@ Search the company directory, then refetch an ID you have chosen:
 
 ```ts
 const candidates = await parse.company.search({ query: 'Cloudflare', country: 'US' });
-// After the caller chooses a candidate, retain its id for later lookups.
+// After the caller chooses a candidate, retain its company key for later lookups.
 const chosenId = 'co_xw3f22es6cjq';
 const company = await parse.company.get(chosenId);
 ```
@@ -588,6 +598,14 @@ When upgrading from API 2.0, update existing `.deep` property reads to the field
 
 Deprecated callable names keep their original HTTP paths so existing version-pinned adapters continue working. Canonical County calls use `/county` and State `/counties`; the SDK's normal 2.2 calls return the canonical County fields on either lookup path.
 
-This source selects HTTP API `2.4.0`. County is the public name for counties and comparable administrative areas internationally. Use `county` and the State counties operation. Read `county`, `county_name`, `county_name_local` and `counties` in affected geography results; City `capital_of` uses `county` for this administrative level. Actual local types such as `department` and `district` retain their meaning.
+This source selects HTTP API `2.5.0`. County is the public name for counties and comparable administrative areas internationally. Use `county` and the State counties operation. Read `county`, `county_name`, `county_name_local` and `counties` in affected geography results; City `capital_of` uses `county` for this administrative level. Actual local types such as `department` and `district` retain their meaning.
 
 This is a breaking field-read upgrade from earlier contracts. Deprecated District callable names remain source aliases, but SDK results use the canonical County fields. Update property reads before upgrading. Older installed packages keep their existing API contract, and this client does not change an account's saved default.
+
+## More lookups in 2.5
+
+- `continent.list`, `country.list`, `account` list continents, list countries and read account usage.
+- `company.domain`, `company.ticker`, `company.cik` return a Company profile. Keep CIK as text to preserve leading zeros. Supply an exchange for ambiguous tickers.
+- `language.detect` sends short text by GET and switches to a JSON POST for long URLs.
+- `holiday.calendar`, `holiday.range`, `holiday.workdays`, `holiday.businessDate` return JSON. Supply a year for calendars, ISO dates for ranges and an explicit weekend such as `0,6` for workdays and business dates.
+- `preflight`, `task.create`, `task.get`, `task.cancel`, `task.lookup` estimate, create, inspect, cancel and use a bounded task. Preflight reserves nothing. Obtain approval for paid work. Use a new request ID per creation or lookup and reuse it only for identical retries.
