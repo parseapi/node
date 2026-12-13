@@ -55,7 +55,7 @@ await expectOk('state.districts', parse.state.districts('NC', { country: 'US' })
 await expectOk('district', parse.district('37081'), (r) => (r.name?.includes('Guilford') ? null : 'wrong district'));
 {
 	let cityId = null;
-	await expectOk('city', parse.city('charlotte', { country: 'US' }), (r) => {
+	await expectOk('city', parse.city('charlotte', { country: 'US', state: 'NC' }), (r) => {
 		if (r.name !== 'Charlotte') return 'wrong city';
 		if (typeof r.city !== 'string' || !r.city.startsWith('city_')) return 'missing id';
 		cityId = r.city;
@@ -75,7 +75,7 @@ await expectOk('city.search', parse.city.search('char', { country: 'US', limit: 
 await expectOk('city.nearest', parse.city.nearest(35.2271, -80.8431), (r) =>
 	typeof r.distance === 'number' ? null : 'no distance'
 );
-await expectOk('postal', parse.postal('28202', { country: 'US' }), (r) => (r.city === 'Charlotte' ? null : 'wrong city'));
+await expectOk('postal', parse.postal('28202', { country: 'US' }), (r) => (r.city_name === 'Charlotte' ? null : 'wrong city'));
 await expectOk('postal.nearby', parse.postal.nearby('28202', { country: 'US', radius: 40 }), (r) =>
 	r.nearby.length > 0 ? null : 'no nearby'
 );
