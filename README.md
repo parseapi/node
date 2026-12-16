@@ -1,59 +1,54 @@
-# @parseapi/sdk
+# ParseAPI for Node.js and TypeScript
 
-Official ParseAPI client for Node and TypeScript.
+[![ParseAPI response times](https://parseapi.com/badge/speed.svg)](https://parseapi.com/pulse)
+
+Validate email addresses, format phone numbers, look up locations and identify devices.
+
+[Setup](https://parseapi.com/integrate/node) | [Examples](#calls) | [API reference](https://parseapi.com/docs) | [Upgrades](#api-versions)
+
+## Install
 
 ```bash
 npm install @parseapi/sdk@1.18.0
 ```
 
-Version 1.18.0 selects HTTP API 2.5.0. Existing installations keep their version.
+Use Node.js 18 or later. Set `PARSEAPI_KEY` to your [secret API key](https://parseapi.com/dashboard/keys).
 
-```ts
+Save the example as `lookup.mjs` and run `node lookup.mjs`.
+
+## Fill in the city and state
+
+A customer enters ZIP code `28202`. Your form can suggest **Charlotte, NC** and leave both fields editable.
+
+```javascript
 import { parseAPI } from '@parseapi/sdk';
 
-const parse = parseAPI('your-api-key');
-const country = await parse.country('US');
+const parse = parseAPI();
+const place = await parse.postal('28202', { country: 'US' });
+
+if (place.city_name && place.state) {
+  console.log(`${place.city_name}, ${place.state}`);
+}
 ```
 
-Get a key at [parseapi.com](https://parseapi.com). The client also reads `PARSEAPI_KEY` from the environment.
+Display `city_name`. Use `city` for a [City lookup](https://parseapi.com/docs/city) when the key is available.
 
-## Follow an IP to its city
+## Weather from a postal code
 
-In HTTP 2.5.0, an IP result with city detail includes `city_name` for display and `city` for lookup. Pass a non-null `city` directly to the City lookup. The City response returns the same key in `city` and the display name in `name`. When only the name is known, `city` is null. Free keyed IP lookups omit both fields. HTTP 2.4.0 callers continue to receive the IP label in `city` and the City key in `id`.
+Reuse the coordinates from the postal code lookup. Append this to the example above.
 
-In 2.5, Address, Carrier and company addresses also use `city_name` for display and `city` for lookup. Carrier describes the number’s rate center. A null key means there is no verified link. Point uses `nearest.city`, Time uses `location.city`, and capitals and county seats use `capital.city` and `seat.city`. City lists use `city` and `parent.city`. Company profiles, search results and lookup choices use `company`. Follow `parent.company` for the parent profile. Earlier clients keep their existing fields.
+```javascript
+if (place.latitude != null && place.longitude != null) {
+  const weather = await parse.weather(place.latitude, place.longitude);
+  console.log(weather);
+}
+```
 
-On an ambiguous lookup, use the selected match’s `city` or `company` to fetch the full record.
-
-Postal 2.5 uses the same City key. For example, `/postal/1011AB?country=NL` returns `city: "city_9zs9vgmwsdqp"` and `city_name: "Amsterdam"`. Display `city_name` or its native form, `city_name_local`. A null key means the locality has no verified City link. Nearby results, distance endpoints and individual choices on shared postcodes also use `city` and `city_name`. In 2.4, Postal uses `city` for the label and `city_local` for its native form.
-
-## Card upgrade note for 1.13.4
-
-API 2.1 replaces the earlier Card wrapper model with optional root fields. Guard missing and null issuer facts when upgrading.
-
-## Legacy BIN migration
-
-The legacy `bin()` method and `Bin`/`BinOptions` types are removed. Use `card(prefix)` for available issuer details. Card keeps its `bin` input and response field.
-
-## API versions
-
-State and County use `iso_code` for the full ISO 3166-2 code of the exact returned place, including County items in State lists. A null means unassigned or unknown. National `state` and `county` identifiers are unchanged. Update State readers from `iso_subdivision` to `iso_code`. Responses keep the server's keys without adding legacy duplicates.
-
-This SDK sends `X-API-Version: 2.5.0` on lookups and retries. Existing installations keep the version their installed SDK selects.
-
-Use `level` to filter cities, `datetime` to select a time, and `to` for one or more destination zones. City returns `next` automatically. The timezone catalog returns `zones` on every lookup. Earlier SDK spellings remain accepted for compatibility.
-
-When upgrading to 2.4, read Company’s `founded` as a year, Domain’s `registered` as true, false or unknown, and Time’s `to` as an array of destinations. Company, City and Emoji pagination return the next request path in `next`. A null path ends the results.
-
-Upgrade the dependency in staging, review the [release notes](https://parseapi.com/docs/releases), and test the application before deploying the same code and dependency version to production. Commit your dependency lockfile so the tested package travels with your deployment. Future major SDK upgrades can select a newer API contract.
-
-SDK packages older than 1.0.0 keep their existing behavior and use the team's default. Requests without either version header use that default, managed in [Dashboard API version](https://parseapi.com/dashboard/versions). Keep it unchanged while older applications depend on it. Rolling back to an SDK without a version header restores the team default, so rollback only restores the old contract when that default has stayed unchanged.
-
-The package owns its supported API version. For direct HTTP integrations, an explicit `X-API-Version` header selects a supported contract. See [API versions and migration](https://parseapi.com/docs/versioning).
+This makes one Postal request and, if both coordinates are available, one Weather request. [Retries can count toward usage](#options).
 
 ## Task preflight
 
-Use a secret key to estimate access, advisory capacity and additional charges before a task. Preflight is available with API contract `2.0.0`.
+Use a secret key to estimate access, advisory capacity and additional charges before a task. Preflight is available from API 2.0 onward.
 
 ```ts
 const estimate = await parse.preflight({
@@ -109,20 +104,6 @@ const task = await parse.task.create({
 
 The existing `parse.task(input, requestId)` and `bulk.upload(input)` calls remain available.
 
-## Weather from a postal code
-
-Start with the postal code, then pass its coordinates to weather. Reuse the client from the example above.
-
-```ts
-const place = await parse.postal('28202', { country: 'US' });
-if (place.latitude != null && place.longitude != null) {
-  const weather = await parse.weather(place.latitude, place.longitude);
-  console.log(weather);
-}
-```
-
-The coordinates represent the postal area. Weather is for that point. Missing coordinates skip the weather lookup. This composition performs two ordinary lookups when coordinates are available, with the retry policy below.
-
 ## Supply the context you know
 
 Pass `country` when a postal code or national phone number needs disambiguation. A complete international phone number already carries its country context. For a numeric date such as `03/04/2026`, supply the intended `format`. Defaults resolve what the input establishes. Ambiguous input needs your context.
@@ -133,8 +114,7 @@ Name includes flat `short`, `directory`, and `initials` fields beside `gender`. 
 
 ## Display language
 
-This source candidate accepts an optional per-request `lang` on supported
-operations. It requires the matching API localization release and data.
+Use `lang` to request translated display names for a single lookup.
 
 ```ts
 const country = await parse.country('DE', { lang: 'fr' });
@@ -177,15 +157,13 @@ National company-number lookup is retired. Search the directory and use the sele
 
 Company directory social profiles include `platform` and `url`. Known handles are included when available; unknown handles may be omitted or returned as null by older servers. Phone and email records use `type` for the source-reported purpose. Earlier response fields remain readable by the client.
 
-
 Empty listings do not establish
 private ownership. Deep source entries attribute selected enrichment fields, and
 logo URLs are returned without fetching images. Use `company.search()` to find a company and `company.get(id)` for its profile.
 
 Discovery example: `await parse.company.search({ country: 'US', industry: '0700', industry_type: 'sic' });`
 
-Supply `industry` and `industry_type` together. The supported namespace is `sic`, with an exact four-digit string such as `0700`; leading zeros are meaningful. Country-only discovery is also supported. Filters intersect and may narrow an existing selector. Country matches the profile country, not a headquarters or operating-presence claim. Unknown values do not match a requested filter. Filter-only candidates use `match.field: "filters"` and `match.value: null`; reuse the same filters and limit with a returned cursor.
-
+Pass `industry` as a four-digit SIC string such as `0700` to preserve leading zeros. With API 2.5, `industry_type` is optional. If supplied, it must be `sic` and requires `industry`. Country-only discovery is also supported. Filters intersect and may narrow an existing selector. Country matches the profile country, not a headquarters or operating-presence claim. Unknown values do not match a requested filter. Filter-only candidates use `match.field: "filters"` and `match.value: null`; reuse the same filters and limit with a returned cursor.
 
 One method per endpoint, named after the route.
 
@@ -208,7 +186,7 @@ await parse.company.get('co_xw3f22es6cjq');
 await parse.company.search({ domain: 'cloudflare.com' });
 await parse.company.search({ ticker: 'NET', exchange: 'NYSE' });
 await parse.company.search({ identifier: '0001477333', authority: 'SEC' });
-await parse.city('charlotte', { country: 'US' });
+await parse.city('charlotte', { country: 'US', state: 'NC' });
 await parse.city.get('city_mb8mbqrkz8zb');
 await parse.city.search('char', { country: 'US', limit: 10 });
 await parse.city.nearest(35.2271, -80.8431);
@@ -253,7 +231,6 @@ await parse.emoji('rocket');
 await parse.emoji.search('fire');
 ```
 
-
 The existing NAICS lookup and search methods remain available as compatibility names for Industry.
 
 Industry paid deep records include classification `exclusions`, each with a description and linked codes. Generic exclusions can have no linked codes. Omitted or null exclusions in older responses remain unknown. Search results also include `match`: the matched `field` (`name`, `term` or `naics`) and `text`, plus `corrections` with `from` and `to` tokens for typo fallback. Corrections are empty for exact, plural and prefix matches. Direct code lookups omit `match`. Older responses may omit it.
@@ -261,6 +238,14 @@ Industry paid deep records include classification `exclusions`, each with a desc
 Responses are typed, plain JSON data. `country.states('US')` requests the states directly; it does not fetch a country first. Optional arguments go in the final options object, so new options can be added without changing your existing calls.
 
 DNS uses pooled requests on every plan. Omit `type` to check A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV and PTR. Records contain `name`, `type`, `ttl` in seconds and a DNS presentation `value`. TXT values retain quoting and chunk boundaries. A selected question can include its CNAME chain. Empty records mean no records. Lookup failures remain errors.
+
+## More lookups in 2.5
+
+- `continent.list`, `country.list`, `account` list continents, list countries and read account usage.
+- `company.domain`, `company.ticker`, `company.cik` return a Company profile. Keep CIK as text to preserve leading zeros. Supply an exchange for ambiguous tickers.
+- `language.detect` sends short text by GET and switches to a JSON POST for long URLs.
+- `holiday.calendar`, `holiday.range`, `holiday.workdays`, `holiday.businessDate` return JSON. Supply a year for calendars, ISO dates for ranges and an explicit weekend such as `0,6` for workdays and business dates.
+- `preflight`, `task.create`, `task.get`, `task.cancel`, `task.lookup` estimate, create, inspect, cancel and use a bounded task. Preflight reserves nothing. Obtain approval for paid work. Use a new request ID per creation or lookup and reuse it only for identical retries.
 
 ## Elevation
 
@@ -318,11 +303,11 @@ Source-zone details include `standard_offset`, `standard_offset_seconds`, signed
 
 ## Place statistics and optional detail
 
-Country Core contains the everyday reference: `name`, `name_full`, `name_local`, demonym, `iso_alpha3` and `iso_numeric` country identifiers, continent, region and subregion, currency, calling code, `flag`, language and timezone codes, borders, bloc memberships and `capital: { name, latitude, longitude }`. Paid Deep adds specialist detail, including population, total area and national statistics. `gdp_usd` and `gdp_per_capita_usd` are current US dollars; `population_growth_percent`, `urban_population_percent` and `internet_users_percent` use a 0–100 percent scale (growth can be negative or exceed 100). GDP per person and these three percentages round once to two decimals in the API response. `elevation_average` is average terrain elevation in meters; `lowest_point.elevation` and `highest_point.elevation` keep their point-specific meaning. Unknown stays null and a known zero stays zero. Country tax references are grouped once as `tax: { name, rate }`; the rate remains a percentage. Read capital from the Core object and read optional tax references from `tax.name` and `tax.rate` on that same resource.
+Country Core contains the everyday reference: `name`, `name_full`, `name_local`, demonym, `iso_alpha3` and `iso_numeric` country identifiers, continent, region and subregion, currency, calling code, `flag`, language and timezone codes, borders, bloc memberships and `capital: { name, city, latitude, longitude }`. Paid Deep adds specialist detail, including population, total area and national statistics. `gdp_usd` and `gdp_per_capita_usd` are current US dollars; `population_growth_percent`, `urban_population_percent` and `internet_users_percent` use a 0-100 percent scale (growth can be negative or exceed 100). GDP per person and these three percentages round once to two decimals in the API response. `elevation_average` is average terrain elevation in meters; `lowest_point.elevation` and `highest_point.elevation` keep their point-specific meaning. Unknown stays null and a known zero stays zero. Country tax references are grouped once as `tax: { name, rate }`; the rate remains a percentage. Read capital from the Core object and read optional tax references from `tax.name` and `tax.rate` on that same resource.
 
 Country includes `postal_format` and `postal_regex` on every plan without requesting Deep. `postal_format` is an input hint based on one example, not a complete mask. `postal_regex` checks syntax, not whether a code exists or receives mail. Unavailable values are null.
 
-Australian postal lookups include core `localities` with suburb choices (`city`, `state`, `state_name`) on every plan. Null or an omitted field means unknown, while `[]` means the reviewed reference has no eligible choices. `city` stays null when the source is ambiguous, even if there is only one eligible choice. Let the user select their suburb and keep manual entry available. These are geographic choices, not mailing-address verification. [G-NAF source, adaptations and licence](https://parseapi.com/legal/attribution#postal-au).
+Australian postal lookups include suburb choices in `localities` on every plan. Display `city_name`, `state` and `state_name`. Use a non-null `city` for a City lookup. Null or an omitted field means unknown, while `[]` means the reviewed reference has no eligible choices. `city` stays null when the source is ambiguous, even if there is only one eligible choice. Let the user select their suburb and keep manual entry available. These are geographic choices, not mailing-address verification. [G-NAF source, adaptations and licence](https://parseapi.com/legal/attribution#postal-au).
 
 Postal paid Deep includes `currency`, `neighbors`, grouped `tax` and `property_tax: { annual_median }`. Property-tax amounts use `currency`. Tax contains `name`, `rate` and the `rate_state`, `rate_county`, `rate_city` and `rate_special` components in percent. Core provides the postal location answer.
 
@@ -333,7 +318,7 @@ const place = await parse.postal('28202', { country: 'US' });
 const propertyTax = place?.property_tax;
 ```
 
-Read `population` as the source’s count for that place boundary. Keep missing or null values unknown and preserve a known zero. State district lists include each district’s population. Postal nearby and distance detail remains metropolitan associations only. Continent population stays in core.
+Read `population` as the source's count for that place boundary. Keep missing or null values unknown and preserve a known zero. State district lists include each district's population. Postal nearby and distance detail remains metropolitan associations only. Continent population stays in core.
 
 Point returns the timezone ID with the core location. Its optional Deep adds terrain, compact nearest-city context and supported electoral detail on paid plans. Existing accounts retain their current Deep access. A nearest city is null when none is within 200 km.
 
@@ -343,17 +328,15 @@ Weather returns current conditions by default. Paid deep adds specialist current
 await parse.weather(40.7128, -74.006, { date: '2026-08-15' });
 ```
 
-
 Address search uses context from the form: prefer postal, or city and state. An optional end-user `ip` is a locality hint for server-side calls. An empty result explains itself with `reason`: `more_input`, `missing_context` or `no_matches`. With suggestions, reason is null. Older responses may omit it, and future reasons remain strings. Catalog and lookup failures use the existing API errors.
 
 HLR reports two facts from the last check. `assigned` tells you whether the number was assigned. `reachable` tells you whether it could be reached. Either can be true, false or null. Null means the check could not confirm that fact. Results may be cached.
 
 Bank inputs use `POST /bank` JSON bodies, keeping IBAN and account values out of request URLs. Pass original strings; the server owns normalization and validation. Avoid logging request bodies. IBAN deep adds the branch identifier and account remainder.
 
-
 ## Included fields
 
-HTTP 2.4 returns the fields included for the lookup automatically. Use the explicit Email verification method when you want a metered mailbox check. The older Email deep argument still requests that same check.
+Each lookup automatically returns the fields included in your plan. Use the explicit Email verification method when you want a metered mailbox check. The older Email deep argument still requests that same check.
 
 | Operation | Included data and explicit checks |
 |---|---|
@@ -367,7 +350,7 @@ HTTP 2.4 returns the fields included for the lookup automatically. Use the expli
 | Country, State, County, City, Postal | The place profile on paid plans, including demographic and tax facts where held. |
 | Name | Available name evidence and formatting are included. |
 | Industry | Includes the eligible industry definition profile. |
-| Company (national number) | Retired on the current public service in both API versions. Use the Company directory methods with API 2.4.0. |
+| Company (national number) | Retired. Use the Company directory methods. |
 | Company directory | Profile detail on paid plans in the same pooled request. Existing accounts retain their current Deep access. Search detail belongs to each company result. |
 | Weather | Specialist current measurements and the existing forecast, alert, air and history bag on paid plans. |
 | Carrier, HLR | The selected metered operation returns its complete result by default. No deep option is required. |
@@ -433,7 +416,7 @@ Full field reference for every endpoint: [parseapi.com/docs](https://parseapi.co
 
 ## Card
 
-Send 2–11 leading digits as a string. Core returns `bin`, `brand`, `brand_name`
+Send 2-11 leading digits as a string. Core returns `bin`, `brand`, `brand_name`
 and a CDN SVG `logo`. Brand detection uses reviewed network rules independently
 of issuer records. Unknown or ambiguous prefixes return null brand fields and a
 generic logo; a known network without reviewed artwork also uses the generic logo.
@@ -481,7 +464,7 @@ if (result.registered === null) {
 
 This makes one ordinary Domain lookup with the same options, authentication and retry policy. Registration detail may be partial. Missing or null `dnssec` is unknown, while `false` is a known negative. Missing or null `status` is unknown, while `[]` is a known empty list.
 
-Use `domain()` and `Domain`; unknown availability remains `null`. The duplicate `domainResult` method and result model family are removed in this local candidate. Existing callers must change those names.
+Replace `domainResult()` with `domain()` and use the `Domain` type. Unknown availability remains `null`.
 
 ## Stack API
 
@@ -495,7 +478,7 @@ Pass a public hostname without a scheme, path, port or IP address. Stack checks 
 
 `cms`, `servers`, `frameworks`, `ecommerce`, `analytics`, `chat`, `payments` and `hosting` are arrays because a site can use several technologies in each category. Each entry contains `technology`, `name` and nullable `version`. Technology codes are open strings. A successful check uses empty arrays for categories with no matches. When no HTML page could be checked, `checked_at` and all categories are null. Unknown or conflicting versions are null. Detections describe the checked homepage.
 
-Successful checks may be reused for up to 24 hours. `pretty` optionally formats the wire JSON. Stack uses your plan's request allowance and API version 2.4.0 selected by this client.
+Successful checks may be reused for up to 24 hours. `pretty` optionally formats the wire JSON. Each Stack lookup counts toward your plan's request allowance.
 
 Stack defaults to 35 seconds per attempt so a first scan has time to finish. Other lookups retain their 10-second default. An explicit client timeout applies to every operation; JavaScript also supports a per-call `timeoutMs` override.
 
@@ -515,7 +498,7 @@ GET /emoji/rocket
 
 Read Unicode facts, keywords, tone families and available artwork from the Emoji result.
 Artwork is keyed by style: `artwork.openmoji.svg` is the SVG URL, and
-`artwork.openmoji.png["72"]` is the 72×72 PNG URL (use your language’s map
+`artwork.openmoji.png["72"]` is the 72x72 PNG URL (use your language's map
 access syntax). The same shape applies to `noto` and `twemoji`. Missing styles
 and formats are omitted. URLs pin immutable artwork editions and retain their bytes.
 Core values stay unchanged. Text parsing returns `emojis` with UTF-16 `positions`;
@@ -527,10 +510,6 @@ shared source notices are included in the catalog. Read an individual emoji
 with Deep for its artwork links. Artwork supports Google Noto, Twemoji
 and OpenMoji, with real SVG/PNG availability and immutable first-party URLs.
 A device's emoji font remains the ordinary display.
-
-These additions are a local release candidate until the matching SDK and
-backend are published. Existing lookup and search contracts are preserved.
-
 
 ## Canonical City operations
 
@@ -550,7 +529,6 @@ Reviewed children, ancestors and siblings use canonical lists with partial relat
 
 Strict `ambiguity=error` can return HTTP 409 `ambiguous_city` with up to two safe candidate identities. The existing error constructor and unrelated error metadata are preserved; candidates are retained only for that status/code and never contain Deep. GeoJSON is available through HTTP; these typed City list methods do not return GeoJSON.
 
-
 Reviewed name forms:
 
 ```js
@@ -561,51 +539,70 @@ Coverage by country and available fields is described at https://parseapi.com/ci
 
 Read reviewed official name forms from `name_romanized` and `romanization_language` (camelCase in Swift/Kotlin). Current reviewed forms cover 20 Japanese whole-city aliases in ja-Latn. Missing or conflicting forms stay null; ASCII folding is not substituted for an official form.
 
-
 Conditional `If-None-Match` reads and GeoJSON currently use HTTP directly. A matching City ETag returns 304 without a body; ordinary billing and rate limits apply. These JSON client methods do not supply conditional-cache handling.
 
 IP paid Deep includes supported approximate location, `state_name`, `postal`, `latitude`, `longitude`, `timezone`, routed `network`, `asn_type` and public `proxy` status. Missing facts remain null. Coordinates describe range geography, not device GPS. `asn_type` classifies the origin network, not subscriber connection technology. Proxy/VPN false means unlisted. Optional fields are omitted without the requested detail or access.
 
-## Capital coordinate migration
+## API versions
+
+Version 1.18.0 selects HTTP API 2.5.0. Existing installations keep their version. The SDK sends `X-API-Version: 2.5.0` on lookups and retries.
+
+State and County use `iso_code` for the full ISO 3166-2 code of the exact returned place, including County items in State lists. A null means unassigned or unknown. National `state` and `county` identifiers are unchanged. Update State readers from `iso_subdivision` to `iso_code`. Responses keep the server's keys without adding legacy duplicates.
+
+Use `level` to filter cities, `datetime` to select a time, and `to` for one or more destination zones. City returns `next` automatically. The timezone catalog returns `zones` on every lookup. Earlier SDK spellings remain accepted for compatibility.
+
+When upgrading to 2.4, read Company's `founded` as a year, Domain's `registered` as true, false or unknown, and Time's `to` as an array of destinations. Company, City and Emoji pagination return the next request path in `next`. A null path ends the results.
+
+Upgrade the dependency in staging, review the [release notes](https://parseapi.com/docs/releases), and test the application before deploying the same code and dependency version to production. Commit your dependency lockfile so the tested package travels with your deployment. A newer SDK can select a newer API contract.
+
+SDK packages older than 1.0.0 keep their existing behavior and use the team's default. Requests without either version header use that default, managed in [Dashboard API version](https://parseapi.com/dashboard/versions). Keep it unchanged while older applications depend on it. Rolling back to an SDK without a version header restores the team default, so rollback only restores the old contract when that default has stayed unchanged.
+
+The package owns its supported API version. For direct HTTP integrations, an explicit `X-API-Version` header selects a supported contract. See [API versions and migration](https://parseapi.com/docs/versioning).
+
+### Follow an IP to its city
+
+In HTTP 2.5.0, an IP result with city detail includes `city_name` for display and `city` for lookup. Pass a non-null `city` directly to the City lookup. The City response returns the same key in `city` and the display name in `name`. When only the name is known, `city` is null. Free keyed IP lookups omit both fields. HTTP 2.4.0 callers continue to receive the IP label in `city` and the City key in `id`.
+
+In 2.5, Address, Carrier and company addresses also use `city_name` for display and `city` for lookup. Carrier describes the number's rate center. A null key means there is no verified link. Point uses `nearest.city`, Time uses `location.city`, and capitals and county seats use `capital.city` and `seat.city`. City lists use `city` and `parent.city`. Company profiles, search results and lookup choices use `company`. Follow `parent.company` for the parent profile. Earlier clients keep their existing fields.
+
+On an ambiguous lookup, use the selected match's `city` or `company` to fetch the full record.
+
+Postal 2.5 uses the same City key. For example, `/postal/1011AB?country=NL` returns `city: "city_9zs9vgmwsdqp"` and `city_name: "Amsterdam"`. Display `city_name` or its native form, `city_name_local`. A null key means the locality has no verified City link. Nearby results, distance endpoints and individual choices on shared postcodes also use `city` and `city_name`. In 2.4, Postal uses `city` for the label and `city_local` for its native form.
+
+### County migration: HTTP API 2.2
+
+Deprecated callable names keep their original HTTP paths so existing version-pinned adapters continue working. Canonical County calls use `/county` and State `/counties`. Since API 2.2, both lookup paths return the canonical County fields.
+
+County is the public name for counties and comparable administrative areas internationally. Use `county` and the State counties operation. Read `county`, `county_name`, `county_name_local` and `counties` in affected geography results; City `capital_of` uses `county` for this administrative level. Actual local types such as `department` and `district` retain their meaning.
+
+This is a breaking field-read upgrade from earlier contracts. Deprecated District callable names remain source aliases, but SDK results use the canonical County fields. Update property reads before upgrading. Older installed packages keep their existing API contract, and this client does not change an account's saved default.
+
+### Capital coordinate migration
 
 Country and State capital coordinates use `latitude` and `longitude`. Update
 `capital.lat` and `capital.lon` reads to `capital.latitude` and
 `capital.longitude` when adopting this release.
 
-## API 2.1 upgrade
+### Card upgrade note for 1.13.4
 
-API 2.1 Time returns the clock first and the matched place in `location`. Read that place directly; `location.candidates` is for unresolved choices. Unused `resolution` is absent. City matches keep the match kind, text and language without the source category or spelling score. Holiday JSON keeps scope and completeness without calendar hashes; explicitly selected work-profile pins remain.
+API 2.1 replaces the earlier Card wrapper model with optional root fields. Guard missing and null issuer facts when upgrading.
+
+### Legacy BIN migration
+
+The legacy `bin()` method and `Bin`/`BinOptions` types are removed. Use `card(prefix)` for available issuer details. Card keeps its `bin` input and response field.
+
+### API 2.1 upgrade
+
+API 2.1 Time returns the clock first and the matched place in `location`. Read that place directly. Use `location.candidates` for unresolved choices. Unused `resolution` is absent. City matches keep the match kind, text and language without the source category or spelling score. Holiday JSON keeps scope and completeness without calendar hashes. Explicitly selected work-profile pins remain.
 
 API 2.1 moved optional detail onto each resource. Read `population` instead of `deep.population`. In 2.4 eligible detail is automatic. A returned null still means unknown. UserAgent returns `client`, `device` and `os`. Each is an object or null. Postal tax is one `tax` object. Specialist Weather measurements live in `current`. Metered Carrier and HLR return the complete purchased result. In 2.4 HLR, read `assigned` for the former `live` field and `reachable` for `connected`.
 
-Use `parse.email.verify(email)` for mailbox verification. It uses GET `/email/verify?email=person%40example.com` by default, with no automatic retries. The SDK chooses POST before dispatch for inputs that cannot safely fit in a URL; existing POST requests remain supported. The earlier Email deep argument is accepted only as a migration alias for that same operation. App keys receive `permission_denied`. Bulk exports retain their existing column names and saved-job recovery.
+Use `parse.email.verify(email)` for mailbox verification. It uses GET `/email/verify?email=person%40example.com` by default, with no automatic retries. The SDK chooses POST before dispatch for inputs that cannot safely fit in a URL. Existing POST requests remain supported. The earlier Email deep argument is accepted only as a migration alias for that same operation. App keys receive `permission_denied`. Bulk exports retain their existing column names and saved-job recovery.
 
-The 2.0 API is a temporary migration bridge for older installed clients. There is one maintained SDK line using the 2.1 structure.
+#### Changes to response fields
 
-### Noise cleanup migration
+Use `domain()` and `Domain` in place of `domainResult()` and the `DomainResult` family. Use `Stack` in place of `StackResult`. Unknown availability remains nullable. Read `registered` from Domain Core. Name keeps the supplied `prefix` in Core and omits inferred salutations. Detailed timezone discovery returns `zones` without a duplicate `timezones` list.
 
-Use `domain()` and `Domain` in place of `domainResult()` and the `DomainResult` family. Use `Stack` in place of `StackResult`. Unknown availability remains nullable. Domain Deep no longer repeats `registered`; use Core `registered`. Name Deep no longer guesses a salutation; the supplied Core `prefix` is retained. Detailed timezone discovery returns `zones` without a duplicate `timezones` list.
+Emoji downloads use one compact JSON catalog with metadata and required notices. Use `emoji.catalog()` instead of `emoji.metadata()`. Omit catalog `profile` and `deep`. City callers must omit `format=resource`, `format=list`, `order`, and singular `timezone`. Use signed `sort` and plural `timezones`. These removals require callers using the old methods, options or fields to change.
 
-Emoji downloads use one compact JSON catalog with metadata and required notices. Use `emoji.catalog()` instead of `emoji.metadata()`. Omit catalog `profile` and `deep`. City callers must omit `format=resource`, `format=list`, `order`, and singular `timezone`; use signed `sort` and plural `timezones`. These removals require callers using the old methods, options or fields to change.
-
-## Upgrade to API 2.1
-
-When upgrading from API 2.0, update existing `.deep` property reads to the fields at their natural homes, such as `country.population`. User-Agent identities are objects; Postal tax and Weather observations keep their documented object homes. Paid plans include their profile detail automatically in API 2.1. Free keeps its complete routine answer, and existing explicit `deep` options remain supported. Mailbox verification stays explicit.
-
-**This minor version changes existing field reads.** Upgrade the SDK and your application reads together. Existing factories remain. Email verification is explicit and includes basic validation; Carrier/HLR need no extra detail request. Preserve missing values, `null`, `false` and `0`.
-
-## County migration: HTTP API 2.2
-
-Deprecated callable names keep their original HTTP paths so existing version-pinned adapters continue working. Canonical County calls use `/county` and State `/counties`; the SDK's normal 2.2 calls return the canonical County fields on either lookup path.
-
-This source selects HTTP API `2.5.0`. County is the public name for counties and comparable administrative areas internationally. Use `county` and the State counties operation. Read `county`, `county_name`, `county_name_local` and `counties` in affected geography results; City `capital_of` uses `county` for this administrative level. Actual local types such as `department` and `district` retain their meaning.
-
-This is a breaking field-read upgrade from earlier contracts. Deprecated District callable names remain source aliases, but SDK results use the canonical County fields. Update property reads before upgrading. Older installed packages keep their existing API contract, and this client does not change an account's saved default.
-
-## More lookups in 2.5
-
-- `continent.list`, `country.list`, `account` list continents, list countries and read account usage.
-- `company.domain`, `company.ticker`, `company.cik` return a Company profile. Keep CIK as text to preserve leading zeros. Supply an exchange for ambiguous tickers.
-- `language.detect` sends short text by GET and switches to a JSON POST for long URLs.
-- `holiday.calendar`, `holiday.range`, `holiday.workdays`, `holiday.businessDate` return JSON. Supply a year for calendars, ISO dates for ranges and an explicit weekend such as `0,6` for workdays and business dates.
-- `preflight`, `task.create`, `task.get`, `task.cancel`, `task.lookup` estimate, create, inspect, cancel and use a bounded task. Preflight reserves nothing. Obtain approval for paid work. Use a new request ID per creation or lookup and reuse it only for identical retries.
+**Upgrading from 2.0** requires updating your application's field reads alongside the SDK. Existing factories remain available. Email verification includes basic validation. Carrier and HLR include their detail in the original request. Preserve missing values, `null`, `false` and `0`.
