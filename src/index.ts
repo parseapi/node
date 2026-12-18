@@ -261,7 +261,7 @@ function validateRetries(value: number | undefined): void {
 
 function metered(path: string, deep?: boolean): boolean {
 	const product = path.split('/')[1];
-	return ['carrier', 'caller', 'hlr', 'litigator', 'reassigned'].includes(product ?? '')
+	return ['carrier', 'caller', 'hlr'].includes(product ?? '')
 		|| path === '/email/verify' || (['email', 'vat', 'address'].includes(product ?? '') && deep === true);
 }
 
