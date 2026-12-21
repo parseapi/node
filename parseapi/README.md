@@ -1,6 +1,6 @@
-# Pending npm name
+# ParseAPI for JavaScript and TypeScript
 
-This unpublished scaffold reserves the proposed `parseapi` package layout while npm reviews the name request. The supported package is [@parseapi/sdk](https://www.npmjs.com/package/@parseapi/sdk).
+Install [`@parseapi/sdk`](https://www.npmjs.com/package/@parseapi/sdk) for Node.js.
 
 ```bash
 npm install @parseapi/sdk
@@ -12,5 +12,3 @@ import { parseAPI } from '@parseapi/sdk';
 const parse = parseAPI('your-api-key');
 const country = await parse.country('US');
 ```
-
-Publication and any package-name change wait for the npm name grant. Existing `@parseapi/sdk` installs retain their supported entry point.
