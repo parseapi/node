@@ -85,9 +85,9 @@ await expectOk('postal.distance', parse.postal.distance('28202', '10001', { coun
 await expectOk('address junk', parse.address('junk'), (r) => r.valid === false ? null : 'expected invalid');
 await expectOk('address.search', parse.address.search('1600 Pennsylvania', { country: 'US', postal: '20500' }), (r) => Array.isArray(r.addresses) ? null : 'missing addresses');
 await expectOk('company junk', parse.company('junk'), (r) => r.valid === false ? null : 'expected invalid');
-await expectOk('email', parse.email('hello@gmail.com'), (r) => (r.valid === true ? null : 'not valid'));
+await expectOk('email', parse.email('hello@parseapi.com'), (r) => (r.valid === true ? null : 'not valid'));
 await expectOk('card', parse.card('00 0000'), (r) => r.bin === '000000' && r.brand === null && r.logo === 'https://cdn.parseapi.com/card/generic.svg' ? null : 'BIN echo or prefix mismatch');
-await expectOk('phone', parse.phone('+14155552671'), (r) => (r.phone === '+14155552671' ? null : 'wrong phone'));
+await expectOk('phone', parse.phone('+12025550123'), (r) => (r.phone === '+12025550123' ? null : 'wrong phone'));
 // Metered core siblings: junk numbers answer 200 valid false, free, no vendor dip.
 await expectOk('carrier junk free', parse.carrier('555-0100'), (r) => (r.valid === false ? null : 'expected invalid'));
 await expectOk('caller junk free', parse.caller('555-0100'), (r) => (r.valid === false ? null : 'expected invalid'));
@@ -102,8 +102,8 @@ await expectOk('useragent', parse.useragent('Mozilla/5.0 (Macintosh; Intel Mac O
 await expectOk('language', parse.language('en'), (r) =>
 	r.language === 'en' && r.name === 'English' ? null : 'wrong language'
 );
-await expectOk('name', parse.name("BILLY O'SHALL"), (r) =>
-	r.name === "Billy O'Shall" && r.valid === true ? null : 'wrong name'
+await expectOk('name', parse.name("ALEX MORGAN"), (r) =>
+	r.name === "Alex Morgan" && r.valid === true ? null : 'wrong name'
 );
 await expectOk('timezone', parse.timezone('America/New_York'), (r) =>
 	r.offset === '-04:00' || r.offset === '-05:00' ? null : `offset ${r.offset}`

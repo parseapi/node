@@ -170,12 +170,12 @@ One method per endpoint, named after the route.
 ```ts
 await parse.ip('8.8.8.8');
 await parse.ip.self();
-await parse.email('hello@gmail.com');
+await parse.email('hello@example.com');
 await parse.card('424242');
-await parse.phone('+14155552671');
-await parse.carrier('+14155552671');
-await parse.caller('+14155552671');
-await parse.hlr('+14155552671');
+await parse.phone('+12025550123');
+await parse.carrier('+12025550123');
+await parse.caller('+12025550123');
+await parse.hlr('+447700900123');
 await parse.postal('SW1A 1AA');
 await parse.postal('28202', { country: 'US' });
 await parse.postal.nearby('28202', { country: 'US', radius: 40 });
@@ -203,7 +203,7 @@ await parse.continent.countries('NA');
 await parse.currency('USD');
 await parse.currency.rate('USD', 'EUR');
 await parse.language('en');
-await parse.name('BILLY OSHALL');
+await parse.name('ALEX MORGAN');
 await parse.name('Andrea', { country: 'IT' });
 await parse.name('Robert James Smith', { name_locale: 'en' });
 await parse.time(); // UTC now
