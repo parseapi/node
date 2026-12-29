@@ -16,7 +16,7 @@ it('preserves unknown availability and partial registration in one ordinary requ
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.url.pathname).toBe('/domain/b%C3%BCcher.example');
 		expect(calls[0]!.url.search).toBe('');
-		expect(new Headers(calls[0]!.options?.headers).get('X-API-Version')).toBe('2.5.0');
+		expect(new Headers(calls[0]!.options?.headers).get('X-API-Version')).toBe('2.6.0');
 		expect(new Headers(calls[0]!.options?.headers).get('X-API-Key')).toBe('fixture');
 	}
 });
@@ -72,3 +72,12 @@ export async function existingStrictApp(client: ReturnType<typeof parseAPI>) {
 	const currentView: Stack = await client.stack('example.com');
 	return { known, checkedAt, currentView };
 }
+
+it('keeps the registration target separate from the subdomain in HTTP 2.6', async () => {
+	const body: Domain = { domain: 'example.net', subdomain: 'shop', registered: false, registration: null };
+	const client = parseAPI('fixture', { fetch: async () => Response.json(body) });
+	const result = await client.domain('shop.example.net');
+	expect(result).toEqual(body);
+	expectTypeOf(result.subdomain).toEqualTypeOf<string | null>();
+	expectTypeOf(result.registration).toEqualTypeOf<NonNullable<Domain['registration']> | null>();
+});

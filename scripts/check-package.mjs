@@ -17,7 +17,7 @@ async function main() {
 	let cardRequests = 0;
   const parse = parseAPI('fixture', { fetch: async (_input, init) => {
     const headers = new Headers(init?.headers);
-    if (headers.get('X-API-Version') !== '2.5.0') throw new Error('Packaged SDK must pin API 2.5.0');
+    if (headers.get('X-API-Version') !== '2.6.0') throw new Error('Packaged SDK must pin API 2.6.0');
     if (headers.has('Parse-Version')) throw new Error('Packaged SDK must send only the canonical API version header');
     if (headers.get('X-API-Key') !== 'fixture') throw new Error('Packaged SDK must preserve credentials');
     if (String(_input).includes('/postal/1011AB?country=NL')) return new Response(JSON.stringify({postal:'1011AB',city:'city_9zs9vgmwsdqp',city_name:'Amsterdam',city_name_local:null,map:'https://api.parseapi.com/map/city/9zs9vgmwsdqp.svg'}));

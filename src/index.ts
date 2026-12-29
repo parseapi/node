@@ -12,7 +12,7 @@ export * from './emoji-catalog.js';
 export * from './preflight.js';
 export * from './task.js';
 
-const VERSION = '1.18.0';
+const VERSION = '1.19.0';
 const DEFAULT_BASE_URL = 'https://api.parseapi.com';
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_RETRIES = 2;
@@ -599,7 +599,7 @@ export function parseAPI(apiKey?: string, options: ParseAPIOptions = {}) {
 		stack: (domain: string, opts?: StackOptions): Promise<Stack> =>
 			request(`/stack/${enc(domain)}`, { pretty: opts?.pretty }, undefined, opts),
 
-		/** Check registration. Registered is null when the registry is inconclusive. Paid Deep adds available registration details. */
+		/** Check the registrable domain for a hostname. Every plan includes available registration details. Use registered for the verdict and check registration before reading individual details. */
 		domain: (domain: string, opts?: DomainOptions): Promise<Domain> =>
 			request(`/domain/${enc(domain)}`, undefined, undefined, opts),
 

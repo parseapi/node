@@ -1,5 +1,5 @@
 // src/version.ts
-var API_VERSION = "2.5.0";
+var API_VERSION = "2.6.0";
 
 // src/errors.ts
 var ParseAPIError = class _ParseAPIError extends Error {
@@ -478,7 +478,7 @@ var EmojiCatalog = class {
 };
 
 // src/index.ts
-var VERSION = "1.18.0";
+var VERSION = "1.19.0";
 var DEFAULT_BASE_URL = "https://api.parseapi.com";
 var DEFAULT_TIMEOUT_MS = 1e4;
 var DEFAULT_RETRIES = 2;
@@ -517,7 +517,7 @@ function validateRetries(value) {
 }
 function metered(path, deep) {
   const product = path.split("/")[1];
-  return ["carrier", "caller", "hlr", "litigator", "reassigned"].includes(product ?? "") || path === "/email/verify" || ["email", "vat", "address"].includes(product ?? "") && deep === true;
+  return ["carrier", "caller", "hlr"].includes(product ?? "") || path === "/email/verify" || ["email", "vat", "address"].includes(product ?? "") && deep === true;
 }
 function retryDelayMs(attempt, retryAfter) {
   if (retryAfter) {
@@ -807,7 +807,7 @@ function parseAPI(apiKey, options = {}) {
     hlr: (number, opts) => request(`/hlr/${enc(number)}`, { country: opts?.country }, void 0, opts),
     /** Identify technologies in static homepage HTML and response headers. */
     stack: (domain, opts) => request(`/stack/${enc(domain)}`, { pretty: opts?.pretty }, void 0, opts),
-    /** Check registration. Registered is null when the registry is inconclusive. Paid Deep adds available registration details. */
+    /** Check the registrable domain for a hostname. Every plan includes available registration details. Use registered for the verdict and check registration before reading individual details. */
     domain: (domain, opts) => request(`/domain/${enc(domain)}`, void 0, void 0, opts),
     asn: (asn, opts) => request(`/asn/${enc(asn)}`, void 0, void 0, opts),
     /** Look up a 2-11 digit card prefix. Keep leading zeros in the input string. */

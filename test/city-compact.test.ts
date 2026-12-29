@@ -6,7 +6,7 @@ it('keeps matched City facts and cursor when source and score are absent', async
  const rows = JSON.parse(readFileSync(new URL('./fixtures/noise-approved.json', import.meta.url), 'utf8')).filter((row: { id: string }) => row.id.startsWith('city-'));
  let calls = 0;
  const client = parseAPI('fixture', { retries: 0, fetch: async (_url, init) => {
-  expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.5.0');
+  expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.6.0');
   const page = rows[calls++].body;
   return Response.json({ q: page.q, match: page.match, cities: page.data, next: page.next_cursor ? '/city?cursor=' + encodeURIComponent(page.next_cursor) : null });
  } });

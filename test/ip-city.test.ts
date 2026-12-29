@@ -5,7 +5,7 @@ it('passes the paid IP city key to City and keeps a name-only IP usable', async 
 	const key = 'city_9zs9vgmwsdqp';
 	const routes: string[] = [];
 	const client = parseAPI('fixture', { fetch: async (url, init) => {
-		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.5.0');
+		expect(new Headers(init?.headers).get('X-API-Version')).toBe('2.6.0');
 		const path = new URL(String(url)).pathname;
 		routes.push(path);
 		if (path === '/ip/163.5.102.0') return Response.json({ city: key, city_name: 'Amsterdam' });

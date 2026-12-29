@@ -1829,7 +1829,13 @@ export type CompanySearch = {
   next: string | null;
 };
 export type Hlr = Hlr24;
-export type Domain = Domain24;
+export interface Domain26 {
+  domain: string;
+  subdomain: string | null;
+  registered: boolean | null;
+  registration: DomainRegistration | null;
+}
+export type Domain = Domain26;
 export type Time = Omit<Time24, 'location'> & {
   location?: ({
     status: 'resolved';
@@ -2580,7 +2586,7 @@ export declare function parseAPI(apiKey?: string, options?: ParseAPIOptions): {
   hlr: (number: string, opts?: HlrOptions) => Promise<Hlr>;
   /** Identify technologies in static homepage HTML and response headers. */
   stack: (domain: string, opts?: StackOptions) => Promise<Stack>;
-  /** Check registration. Registered is null when the registry is inconclusive. Paid Deep adds available registration details. */
+  /** Check the registrable domain for a hostname. Every plan includes available registration details. Use registered for the verdict and check registration before reading individual details. */
   domain: (domain: string, opts?: DomainOptions) => Promise<Domain>;
   asn: (asn: string | number, opts?: AsnOptions) => Promise<Asn>;
   /** Look up a 2-11 digit card prefix. Keep leading zeros in the input string. */

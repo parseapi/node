@@ -1884,7 +1884,13 @@ export type CompanyProfile = Omit<CompanyProfile24, 'id' | 'parent' | 'address' 
 };
 export type CompanySearch = { companies: CompanyCandidate[]; next: string | null };
 export type Hlr = Hlr24;
-export type Domain = Domain24;
+export interface Domain26 {
+	domain: string;
+	subdomain: string | null;
+	registered: boolean | null;
+	registration: DomainRegistration | null;
+}
+export type Domain = Domain26;
 export type Time = Omit<Time24, 'location'> & {
 	location?: ({ status: 'resolved' } & Omit<TimeLocationCandidate, 'timezone'>)
 		| { status: 'ambiguous' | 'not_found'; input: TimeLocationInput; candidates: TimeLocationCandidate[]; truncated: boolean };
