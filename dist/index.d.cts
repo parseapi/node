@@ -1,4 +1,4 @@
-/** API 2.5 response types. Optional requested detail lives at its natural resource home. */
+/** API response types. Optional requested detail lives at its natural resource home. */
 /** Optional requested detail fields are nullable and live on the resource. */
 export type Deep<T> = Partial<{ [K in keyof T]: T[K] | null; }>;
 export interface IpDeep {

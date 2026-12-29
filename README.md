@@ -22,7 +22,7 @@ const registrar = result.registration?.registrar ?? null;
 ## Install
 
 ```bash
-npm install @parseapi/sdk@1.19.0
+npm install @parseapi/sdk@1.19.1
 ```
 
 Use Node.js 18 or later. Set `PARSEAPI_KEY` to your [secret API key](https://parseapi.com/dashboard/keys).

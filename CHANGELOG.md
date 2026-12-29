@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.1
+
+Remove the outdated API version label from TypeScript declarations. The SDK continues to use HTTP API 2.6.0.
+
 ## 1.19.0
 
 This release selects HTTP 2.6.0. For a hostname such as `mail.google.com`, the Domain lookup returns `google.com` and the subdomain `mail`. Registration details can be null. Keep your original hostname if you need to match a result to your input. Holiday calendar JSON no longer includes source lists on date relationships.
